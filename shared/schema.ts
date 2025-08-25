@@ -48,6 +48,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   kindnessPoints: true,
   level: true,
+  username: true, // Username is auto-generated
 }).extend({
   name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
   birthdate: z.string().refine((date) => {
