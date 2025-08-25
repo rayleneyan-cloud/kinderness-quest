@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(49, 37%, 98%);
+  --foreground: hsl(215, 20%, 16%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(215, 20%, 16%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(215, 20%, 16%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(215, 20%, 16%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --muted: hsl(240, 5%, 90%);
+  --muted-foreground: hsl(215, 20%, 16%);
+  --accent: hsl(217, 91%, 60%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(220, 13%, 91%);
+  --input: hsl(220, 13%, 91%);
+  --ring: hsl(217, 91%, 60%);
+
+  /* Quest Theme Colors */
+  --quest-blue: hsl(217, 91%, 60%);
+  --adventure-green: hsl(160, 84%, 39%);
+  --sunshine-orange: hsl(43, 96%, 56%);
+  --quest-purple: hsl(258, 90%, 66%);
+  --warm-pink: hsl(328, 86%, 70%);
+  --achievement-gold: hsl(45, 93%, 65%);
+  --soft-cream: hsl(49, 37%, 98%);
+  --friendly-dark: hsl(215, 20%, 16%);
+
+  /* Font families */
+  --font-primary: 'Nunito', sans-serif;
+  --font-secondary: 'Inter', sans-serif;
+  --font-sans: 'Nunito', sans-serif;
+  --font-serif: 'Georgia', serif;
+  --font-mono: 'Menlo', monospace;
+  
+  --radius: 1.3rem;
+}
+
+.dark {
+  --background: hsl(215, 20%, 16%);
+  --foreground: hsl(49, 37%, 98%);
+  --card: hsl(215, 28%, 17%);
+  --card-foreground: hsl(49, 37%, 98%);
+  --popover: hsl(215, 20%, 16%);
+  --popover-foreground: hsl(49, 37%, 98%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(49, 37%, 98%);
+  --secondary-foreground: hsl(215, 20%, 16%);
+  --muted: hsl(215, 20%, 16%);
+  --muted-foreground: hsl(217, 9%, 45%);
+  --accent: hsl(217, 91%, 60%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(215, 28%, 25%);
+  --input: hsl(215, 28%, 25%);
+  --ring: hsl(217, 91%, 60%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-primary antialiased bg-background text-foreground;
+    font-family: var(--font-primary);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary);
+    font-weight: 700;
+  }
+}
+
+@layer utilities {
+  .animate-bounce-slow {
+    animation: bounce 2s infinite;
+  }
+  
+  .animate-pulse-gentle {
+    animation: pulse 3s infinite;
+  }
+  
+  .bg-quest-blue {
+    background-color: var(--quest-blue);
+  }
+  
+  .bg-adventure-green {
+    background-color: var(--adventure-green);
+  }
+  
+  .bg-sunshine-orange {
+    background-color: var(--sunshine-orange);
+  }
+  
+  .bg-quest-purple {
+    background-color: var(--quest-purple);
+  }
+  
+  .bg-warm-pink {
+    background-color: var(--warm-pink);
+  }
+  
+  .bg-achievement-gold {
+    background-color: var(--achievement-gold);
+  }
+  
+  .bg-soft-cream {
+    background-color: var(--soft-cream);
+  }
+  
+  .bg-friendly-dark {
+    background-color: var(--friendly-dark);
+  }
+  
+  .text-quest-blue {
+    color: var(--quest-blue);
+  }
+  
+  .text-adventure-green {
+    color: var(--adventure-green);
+  }
+  
+  .text-sunshine-orange {
+    color: var(--sunshine-orange);
+  }
+  
+  .text-quest-purple {
+    color: var(--quest-purple);
+  }
+  
+  .text-warm-pink {
+    color: var(--warm-pink);
+  }
+  
+  .text-achievement-gold {
+    color: var(--achievement-gold);
+  }
+  
+  .text-soft-cream {
+    color: var(--soft-cream);
+  }
+  
+  .text-friendly-dark {
+    color: var(--friendly-dark);
+  }
+  
+  .border-quest-blue {
+    border-color: var(--quest-blue);
+  }
+  
+  .border-adventure-green {
+    border-color: var(--adventure-green);
+  }
+  
+  .border-sunshine-orange {
+    border-color: var(--sunshine-orange);
+  }
+  
+  .border-quest-purple {
+    border-color: var(--quest-purple);
+  }
+  
+  .border-warm-pink {
+    border-color: var(--warm-pink);
+  }
+  
+  .border-achievement-gold {
+    border-color: var(--achievement-gold);
+  }
+  
+  .hover\:bg-quest-blue:hover {
+    background-color: var(--quest-blue);
+  }
+  
+  .hover\:bg-adventure-green:hover {
+    background-color: var(--adventure-green);
+  }
+  
+  .focus\:border-quest-blue:focus {
+    border-color: var(--quest-blue);
+  }
+}

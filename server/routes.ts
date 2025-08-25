@@ -1,0 +1,228 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertUserSchema, insertPostSchema, insertQuoteSchema } from "@shared/schema";
+import { moderateAndImprovePost, generateDailyQuote } from "./services/openai";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "User already exists with this email" });
+      }
+      
+      const user = await storage.createUser(userData);
+      res.json({ user: { id: user.id, email: user.email, name: user.name, username: user.username, kindnessPoints: user.kindnessPoints, level: user.level } });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Registration failed" });
+    }
+  });
+
+  app.get("/api/auth/user/:id", async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name,
+          username: user.username, 
+          kindnessPoints: user.kindnessPoints, 
+          level: user.level 
+        } 
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get user" });
+    }
+  });
+
+  // Posts routes
+  app.get("/api/posts", async (req, res) => {
+    try {
+      const status = req.query.status as string;
+      const posts = await storage.getPosts(status);
+      
+      // Get author info for each post
+      const postsWithAuthors = await Promise.all(
+        posts.map(async (post) => {
+          const author = await storage.getUser(post.authorId);
+          return {
+            ...post,
+            author: author ? { username: author.username, level: author.level } : null
+          };
+        })
+      );
+      
+      res.json({ posts: postsWithAuthors });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get posts" });
+    }
+  });
+
+  app.post("/api/posts", async (req, res) => {
+    try {
+      const postData = insertPostSchema.parse(req.body);
+      const { authorId } = req.body;
+      
+      if (!authorId) {
+        return res.status(400).json({ message: "Author ID is required" });
+      }
+      
+      // Verify author exists
+      const author = await storage.getUser(authorId);
+      if (!author) {
+        return res.status(404).json({ message: "Author not found" });
+      }
+      
+      // Create post
+      const post = await storage.createPost({ ...postData, authorId });
+      
+      // Moderate with AI
+      try {
+        const moderation = await moderateAndImprovePost(
+          postData.title,
+          postData.description,
+          postData.category
+        );
+        
+        // Update post with moderation results
+        const updatedPost = await storage.updatePost(post.id, {
+          title: moderation.improvedTitle,
+          description: moderation.improvedDescription,
+          aiImprovedContent: {
+            title: moderation.improvedTitle,
+            description: moderation.improvedDescription,
+          },
+          status: moderation.isApproved ? "approved" : "rejected",
+          moderationReason: moderation.reason,
+          pointsAwarded: moderation.pointsAwarded,
+          approvedAt: moderation.isApproved ? new Date() : null,
+        });
+        
+        // Award points if approved
+        if (moderation.isApproved && moderation.pointsAwarded > 0) {
+          await storage.updateUserPoints(authorId, moderation.pointsAwarded);
+        }
+        
+        res.json({ 
+          post: updatedPost,
+          moderation: {
+            isApproved: moderation.isApproved,
+            reason: moderation.reason,
+            pointsAwarded: moderation.pointsAwarded,
+          }
+        });
+      } catch (moderationError) {
+        // If AI moderation fails, keep post as pending
+        res.json({ 
+          post,
+          moderation: {
+            isApproved: false,
+            reason: "Moderation service temporarily unavailable",
+            pointsAwarded: 0,
+          }
+        });
+      }
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Failed to create post" });
+    }
+  });
+
+  app.get("/api/posts/user/:userId", async (req, res) => {
+    try {
+      const posts = await storage.getPostsByAuthor(req.params.userId);
+      res.json({ posts });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get user posts" });
+    }
+  });
+
+  // Quotes routes
+  app.get("/api/quotes/today", async (req, res) => {
+    try {
+      let quote = await storage.getTodayQuote();
+      
+      // If no quote, generate one with AI
+      if (!quote) {
+        try {
+          const aiQuote = await generateDailyQuote();
+          quote = await storage.createQuote(aiQuote);
+          await storage.setActiveQuote(quote.id);
+        } catch (error) {
+          // Fallback quote
+          quote = await storage.createQuote({
+            quote: "No act of kindness, no matter how small, is ever wasted.",
+            author: "Aesop"
+          });
+          await storage.setActiveQuote(quote.id);
+        }
+      }
+      
+      res.json({ quote });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get today's quote" });
+    }
+  });
+
+  app.post("/api/quotes/generate", async (req, res) => {
+    try {
+      const aiQuote = await generateDailyQuote();
+      const quote = await storage.createQuote(aiQuote);
+      await storage.setActiveQuote(quote.id);
+      
+      res.json({ quote });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to generate quote" });
+    }
+  });
+
+  // Leaderboard routes
+  app.get("/api/leaderboard", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const users = await storage.getLeaderboard(limit);
+      
+      res.json({ 
+        leaderboard: users.map(user => ({
+          id: user.id,
+          username: user.username,
+          kindnessPoints: user.kindnessPoints,
+          level: user.level,
+        }))
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get leaderboard" });
+    }
+  });
+
+  // Stats routes
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const approvedPosts = await storage.getPosts("approved");
+      const allUsers = await storage.getLeaderboard(1000); // Get all users
+      const totalPoints = allUsers.reduce((sum, user) => sum + user.kindnessPoints, 0);
+      
+      res.json({
+        stats: {
+          activeOpportunities: approvedPosts.length,
+          totalHeroes: allUsers.length,
+          totalKindnessPoints: totalPoints,
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get stats" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

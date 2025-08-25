@@ -1,0 +1,91 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  birthdate: text("birthdate").notNull(),
+  parentalConsent: boolean("parental_consent").notNull().default(false),
+  kindnessPoints: integer("kindness_points").notNull().default(0),
+  level: integer("level").notNull().default(1),
+  username: text("username").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const posts = pgTable("posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  date: text("date").notNull(),
+  time: text("time").notNull(),
+  location: text("location").notNull(),
+  website: text("website"),
+  originalContent: jsonb("original_content"),
+  aiImprovedContent: jsonb("ai_improved_content"),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  moderationReason: text("moderation_reason"),
+  pointsAwarded: integer("points_awarded").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  approvedAt: timestamp("approved_at"),
+});
+
+export const kindnessQuotes = pgTable("kindness_quotes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  quote: text("quote").notNull(),
+  author: text("author").notNull(),
+  isActive: boolean("is_active").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  kindnessPoints: true,
+  level: true,
+}).extend({
+  name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
+  birthdate: z.string().refine((date) => {
+    const birth = new Date(date);
+    const today = new Date();
+    const age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    const finalAge = monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate()) ? age - 1 : age;
+    return finalAge < 18;
+  }, { message: "Must be under 18 years old" }),
+  email: z.string().email(),
+  parentalConsent: z.boolean().refine((val) => val === true, { message: "Parental consent is required" }),
+});
+
+export const insertPostSchema = createInsertSchema(posts).omit({
+  id: true,
+  authorId: true,
+  originalContent: true,
+  aiImprovedContent: true,
+  status: true,
+  moderationReason: true,
+  pointsAwarded: true,
+  createdAt: true,
+  approvedAt: true,
+}).extend({
+  website: z.string().url().optional().or(z.literal("")),
+});
+
+export const insertQuoteSchema = createInsertSchema(kindnessQuotes).omit({
+  id: true,
+  createdAt: true,
+  isActive: true,
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type Post = typeof posts.$inferSelect;
+export type InsertPost = z.infer<typeof insertPostSchema>;
+export type KindnessQuote = typeof kindnessQuotes.$inferSelect;
+export type InsertKindnessQuote = z.infer<typeof insertQuoteSchema>;
