@@ -16,9 +16,10 @@ import { useLocation } from "wouter";
 
 interface SignupFormProps {
   onSuccess?: () => void;
+  onSwitchToLogin?: () => void;
 }
 
-export default function SignupForm({ onSuccess }: SignupFormProps) {
+export default function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormProps) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
@@ -175,6 +176,21 @@ export default function SignupForm({ onSuccess }: SignupFormProps) {
       <p className="text-xs text-gray-500 mt-4 text-center">
         Must be under 18 to join. We keep you safe with AI content moderation! 🛡️
       </p>
+
+      {onSwitchToLogin && (
+        <div className="mt-4 text-center">
+          <p className="text-sm text-gray-600">
+            Already have an account?{" "}
+            <button
+              onClick={onSwitchToLogin}
+              className="text-quest-blue font-semibold hover:underline"
+              data-testid="button-switch-login"
+            >
+              Log in here!
+            </button>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

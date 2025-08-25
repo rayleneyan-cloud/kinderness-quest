@@ -1,10 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { Quote } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
 import SignupForm from "./signup-form";
+import LoginForm from "./login-form";
 import { getCurrentUser } from "@/lib/auth";
 
 export default function HeroSection() {
   const currentUser = getCurrentUser();
+  const [location] = useLocation();
+  const [isLoginMode, setIsLoginMode] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('mode') === 'login';
+  });
   
   const { data: quoteData } = useQuery({
     queryKey: ["/api/quotes/today"],
@@ -51,8 +59,18 @@ export default function HeroSection() {
           Join young heroes like you in making the world better! Share community service opportunities, earn Kindness Points, and level up your impact! 🌟
         </p>
 
-        {/* Show signup form only if not logged in */}
-        {!currentUser && <SignupForm />}
+        {/* Show login or signup form only if not logged in */}
+        {!currentUser && (
+          isLoginMode ? (
+            <LoginForm 
+              onSwitchToSignup={() => setIsLoginMode(false)}
+            />
+          ) : (
+            <SignupForm 
+              onSwitchToLogin={() => setIsLoginMode(true)}
+            />
+          )
+        )}
         
         {/* Show welcome message if logged in */}
         {currentUser && (

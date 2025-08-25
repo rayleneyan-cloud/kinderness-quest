@@ -10,6 +10,10 @@ export default function Navbar() {
   const currentUser = getCurrentUser();
 
   const handleLogin = () => {
+    setLocation("/?mode=login");
+  };
+
+  const handleJoinQuest = () => {
     setLocation("/");
   };
 
@@ -78,7 +82,7 @@ export default function Navbar() {
                   Log In
                 </Button>
                 <Button
-                  onClick={handleLogin}
+                  onClick={handleJoinQuest}
                   className="bg-gradient-to-r from-sunshine-orange to-warm-pink text-white hover:shadow-lg transition-all transform hover:scale-105"
                   data-testid="button-join"
                 >
@@ -148,7 +152,7 @@ export default function Navbar() {
                   Log In
                 </Button>
                 <Button
-                  onClick={handleLogin}
+                  onClick={handleJoinQuest}
                   className="w-full bg-gradient-to-r from-sunshine-orange to-warm-pink text-white"
                   data-testid="button-join-mobile"
                 >
