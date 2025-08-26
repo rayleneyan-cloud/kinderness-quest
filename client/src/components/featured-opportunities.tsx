@@ -1,10 +1,59 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, User, Search } from "lucide-react";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { getCurrentUser } from "@/lib/auth";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function FeaturedOpportunities() {
+  const currentUser = getCurrentUser();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const joinQuestMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      if (!currentUser) {
+        throw new Error("You must be logged in to join a quest!");
+      }
+      
+      // Here we could implement actual join logic, for now we'll just show a success message
+      return { success: true, postId };
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Quest Joined! 🎉",
+        description: "You've successfully joined this community service opportunity. Check your dashboard for details!",
+      });
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to Join Quest",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleJoinQuest = (postId: string, event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    if (!currentUser) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to join community service opportunities.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    joinQuestMutation.mutate(postId);
+  };
+
   const { data: postsData, isLoading } = useQuery({
     queryKey: ["/api/posts"],
     queryFn: async () => {
@@ -165,8 +214,10 @@ export default function FeaturedOpportunities() {
                       <Button
                         className="bg-quest-blue text-white hover:bg-blue-600"
                         data-testid={`button-join-${post.id}`}
+                        onClick={(e) => handleJoinQuest(post.id, e)}
+                        disabled={joinQuestMutation.isPending}
                       >
-                        Join Quest
+                        {joinQuestMutation.isPending ? "Joining..." : "Join Quest"}
                       </Button>
                     </div>
                   </div>

@@ -13,7 +13,7 @@ import { getCurrentUser } from "@/lib/auth";
 
 export default function Opportunities() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const currentUser = getCurrentUser();
 
@@ -43,7 +43,7 @@ export default function Opportunities() {
       const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            post.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            post.location.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = !selectedCategory || post.category === selectedCategory;
+      const matchesCategory = !selectedCategory || selectedCategory === "all" || post.category === selectedCategory;
       return matchesSearch && matchesCategory;
     })
     .sort((a: any, b: any) => {
@@ -148,7 +148,7 @@ export default function Opportunities() {
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Categories</SelectItem>
+                    <SelectItem value="all">All Categories</SelectItem>
                     {categories.map((category) => (
                       <SelectItem key={category.value} value={category.value}>
                         {category.icon} {category.label}
