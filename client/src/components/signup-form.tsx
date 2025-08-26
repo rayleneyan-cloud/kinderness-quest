@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { insertUserSchema, type InsertUser } from "@shared/schema";
+import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { setCurrentUser, type AuthUser } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -11,8 +12,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Cake, Mail, Rocket, User } from "lucide-react";
+import { Cake, Mail, Rocket, User, Lock } from "lucide-react";
 import { useLocation } from "wouter";
+
+// Extended form schema with password confirmation
+const signupFormSchema = insertUserSchema.extend({
+  confirmPassword: z.string()
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
+});
+
+type SignupFormData = z.infer<typeof signupFormSchema>;
 
 interface SignupFormProps {
   onSuccess?: () => void;
@@ -23,11 +34,13 @@ export default function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormPro
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
-  const form = useForm<InsertUser>({
-    resolver: zodResolver(insertUserSchema),
+  const form = useForm<SignupFormData>({
+    resolver: zodResolver(signupFormSchema),
     defaultValues: {
       name: "",
       email: "",
+      password: "",
+      confirmPassword: "",
       birthdate: "",
       parentalConsent: false,
     },
@@ -59,8 +72,10 @@ export default function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormPro
     },
   });
 
-  const onSubmit = (data: InsertUser) => {
-    registerMutation.mutate(data);
+  const onSubmit = (data: SignupFormData) => {
+    // Remove confirmPassword before sending to API
+    const { confirmPassword, ...userData } = data;
+    registerMutation.mutate(userData);
   };
 
   return (
@@ -130,6 +145,55 @@ export default function SignupForm({ onSuccess, onSwitchToLogin }: SignupFormPro
                     placeholder="hero@email.com"
                     className="border-2 border-gray-200 rounded-xl focus:border-quest-blue focus:outline-none transition-colors"
                     data-testid="input-email"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center text-sm font-semibold text-gray-700">
+                  <Lock className="text-sunshine-orange mr-2 h-4 w-4" />
+                  Password
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Enter a strong password"
+                    className="border-2 border-gray-200 rounded-xl focus:border-quest-blue focus:outline-none transition-colors"
+                    data-testid="input-password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+                <div className="text-xs text-gray-500 mt-1">
+                  Must be at least 8 characters with uppercase, lowercase, number, and special character
+                </div>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center text-sm font-semibold text-gray-700">
+                  <Lock className="text-sunshine-orange mr-2 h-4 w-4" />
+                  Confirm Password
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Confirm your password"
+                    className="border-2 border-gray-200 rounded-xl focus:border-quest-blue focus:outline-none transition-colors"
+                    data-testid="input-confirm-password"
                     {...field}
                   />
                 </FormControl>

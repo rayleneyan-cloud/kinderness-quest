@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertPostSchema, insertQuoteSchema } from "@shared/schema";
 import { moderateAndImprovePost, generateDailyQuote } from "./services/openai";
+import bcrypt from "bcrypt";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
@@ -16,7 +17,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "User already exists with this email" });
       }
       
-      const user = await storage.createUser(userData);
+      // Hash password before storing
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(userData.password, saltRounds);
+      
+      const user = await storage.createUser({
+        ...userData,
+        password: hashedPassword
+      });
       res.json({ user: { id: user.id, email: user.email, name: user.name, username: user.username, kindnessPoints: user.kindnessPoints, level: user.level } });
     } catch (error: any) {
       res.status(400).json({ message: error.message || "Registration failed" });
@@ -25,15 +33,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { email } = req.body;
+      const { email, password } = req.body;
       
-      if (!email) {
-        return res.status(400).json({ message: "Email is required" });
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
       }
       
       const user = await storage.getUserByEmail(email);
       if (!user) {
-        return res.status(404).json({ message: "No account found with this email" });
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+      
+      // Verify password
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid email or password" });
       }
       
       res.json({ user: { id: user.id, email: user.email, name: user.name, username: user.username, kindnessPoints: user.kindnessPoints, level: user.level } });

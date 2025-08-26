@@ -9,11 +9,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Mail, Rocket } from "lucide-react";
+import { Mail, Rocket, Lock } from "lucide-react";
 import { useLocation } from "wouter";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
 });
 
 type LoginData = z.infer<typeof loginSchema>;
@@ -31,6 +32,7 @@ export default function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProp
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
+      password: "",
     },
   });
 
@@ -87,6 +89,29 @@ export default function LoginForm({ onSuccess, onSwitchToSignup }: LoginFormProp
                     placeholder="hero@email.com"
                     className="border-2 border-gray-200 rounded-xl focus:border-quest-blue focus:outline-none transition-colors"
                     data-testid="input-login-email"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center text-sm font-semibold text-gray-700">
+                  <Lock className="text-sunshine-orange mr-2 h-4 w-4" />
+                  Password
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Enter your password"
+                    className="border-2 border-gray-200 rounded-xl focus:border-quest-blue focus:outline-none transition-colors"
+                    data-testid="input-login-password"
                     {...field}
                   />
                 </FormControl>

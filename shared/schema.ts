@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   birthdate: text("birthdate").notNull(),
   parentalConsent: boolean("parental_consent").notNull().default(false),
+  password: text("password").notNull(),
   kindnessPoints: integer("kindness_points").notNull().default(0),
   level: integer("level").notNull().default(1),
   username: text("username").notNull().unique(),
@@ -69,6 +70,12 @@ export const insertUserSchema = createInsertSchema(users).omit({
     return finalAge < 18;
   }, { message: "Must be under 18 years old" }),
   email: z.string().email(),
+  password: z.string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(/[0-9]/, "Password must contain at least one number")
+    .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character"),
   parentalConsent: z.boolean().refine((val) => val === true, { message: "Parental consent is required" }),
 });
 
