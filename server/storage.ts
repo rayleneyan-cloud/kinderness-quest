@@ -1,5 +1,7 @@
-import { type User, type InsertUser, type Post, type InsertPost, type KindnessQuote, type InsertKindnessQuote } from "@shared/schema";
+import { type User, type InsertUser, type Post, type InsertPost, type KindnessQuote, type InsertKindnessQuote, users, posts, kindnessQuotes } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -24,6 +26,181 @@ export interface IStorage {
   getLeaderboard(limit?: number): Promise<User[]>;
 }
 
+export class DatabaseStorage implements IStorage {
+  constructor() {
+    // Initialize with some default quotes if needed
+    this.initializeQuotes();
+  }
+
+  private async initializeQuotes() {
+    // Check if quotes already exist
+    const existingQuotes = await db.select().from(kindnessQuotes).limit(1);
+    if (existingQuotes.length > 0) return;
+
+    const defaultQuotes = [
+      { quote: "No act of kindness, no matter how small, is ever wasted.", author: "Aesop" },
+      { quote: "The best way to find yourself is to lose yourself in the service of others.", author: "Mahatma Gandhi" },
+      { quote: "We make a living by what we get, but we make a life by what we give.", author: "Norman MacEwan" },
+    ];
+
+    for (const quoteData of defaultQuotes) {
+      await this.createQuote(quoteData);
+    }
+  }
+
+  // Users
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    // Generate username from email
+    const username = insertUser.email.split('@')[0] + Math.floor(Math.random() * 1000);
+    
+    const [user] = await db
+      .insert(users)
+      .values({
+        ...insertUser,
+        username,
+      })
+      .returning();
+    return user;
+  }
+
+  async updateUserPoints(id: string, points: number): Promise<User | undefined> {
+    const user = await this.getUser(id);
+    if (!user) return undefined;
+
+    const newPoints = user.kindnessPoints + points;
+    const newLevel = Math.floor(newPoints / 100) + 1; // Level up every 100 points
+
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        kindnessPoints: newPoints,
+        level: newLevel,
+      })
+      .where(eq(users.id, id))
+      .returning();
+    
+    return updatedUser || undefined;
+  }
+
+  // Posts
+  async getPost(id: string): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post || undefined;
+  }
+
+  async getPosts(status?: string): Promise<Post[]> {
+    if (status) {
+      const result = await db
+        .select()
+        .from(posts)
+        .where(eq(posts.status, status))
+        .orderBy(desc(posts.createdAt));
+      return result;
+    }
+    
+    const result = await db
+      .select()
+      .from(posts)
+      .orderBy(desc(posts.createdAt));
+    return result;
+  }
+
+  async getPostsByAuthor(authorId: string): Promise<Post[]> {
+    const result = await db
+      .select()
+      .from(posts)
+      .where(eq(posts.authorId, authorId))
+      .orderBy(desc(posts.createdAt));
+    return result;
+  }
+
+  async createPost(postData: InsertPost & { authorId: string }): Promise<Post> {
+    const [post] = await db
+      .insert(posts)
+      .values({
+        ...postData,
+        originalContent: {
+          title: postData.title,
+          description: postData.description,
+        },
+      })
+      .returning();
+    return post;
+  }
+
+  async updatePost(id: string, updates: Partial<Post>): Promise<Post | undefined> {
+    const [updatedPost] = await db
+      .update(posts)
+      .set(updates)
+      .where(eq(posts.id, id))
+      .returning();
+    
+    return updatedPost || undefined;
+  }
+
+  // Quotes
+  async getTodayQuote(): Promise<KindnessQuote | undefined> {
+    // First try to get an active quote
+    const [activeQuote] = await db
+      .select()
+      .from(kindnessQuotes)
+      .where(eq(kindnessQuotes.isActive, true))
+      .limit(1);
+    
+    if (activeQuote) return activeQuote;
+    
+    // If no active quote, return a random one
+    const allQuotes = await db.select().from(kindnessQuotes);
+    if (allQuotes.length > 0) {
+      return allQuotes[Math.floor(Math.random() * allQuotes.length)];
+    }
+    
+    return undefined;
+  }
+
+  async createQuote(insertQuote: InsertKindnessQuote): Promise<KindnessQuote> {
+    const [quote] = await db
+      .insert(kindnessQuotes)
+      .values(insertQuote)
+      .returning();
+    return quote;
+  }
+
+  async setActiveQuote(id: string): Promise<void> {
+    // Deactivate all quotes
+    await db
+      .update(kindnessQuotes)
+      .set({ isActive: false });
+    
+    // Activate the selected quote
+    await db
+      .update(kindnessQuotes)
+      .set({ isActive: true })
+      .where(eq(kindnessQuotes.id, id));
+  }
+
+  // Leaderboard
+  async getLeaderboard(limit = 10): Promise<User[]> {
+    const result = await db
+      .select()
+      .from(users)
+      .orderBy(desc(users.kindnessPoints))
+      .limit(limit);
+    return result;
+  }
+}
+
+// Keep MemStorage for reference but use DatabaseStorage as default
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private posts: Map<string, Post>;
@@ -116,6 +293,7 @@ export class MemStorage implements IStorage {
     const post: Post = {
       ...postData,
       id,
+      website: postData.website || null,
       originalContent: {
         title: postData.title,
         description: postData.description,
@@ -169,7 +347,8 @@ export class MemStorage implements IStorage {
 
   async setActiveQuote(id: string): Promise<void> {
     // Deactivate all quotes
-    for (const quote of this.quotes.values()) {
+    const quotes = Array.from(this.quotes.values());
+    for (const quote of quotes) {
       quote.isActive = false;
     }
     
@@ -189,4 +368,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
