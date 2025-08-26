@@ -13,10 +13,6 @@ export default function Navbar() {
     setLocation("/?mode=login");
   };
 
-  const handleJoinQuest = () => {
-    setLocation("/");
-  };
-
   const handleLogout = () => {
     logout();
     setLocation("/");
@@ -73,22 +69,13 @@ export default function Navbar() {
                 </Button>
               </>
             ) : (
-              <>
-                <Button
-                  onClick={handleLogin}
-                  className="bg-quest-blue text-white hover:bg-blue-600"
-                  data-testid="button-login"
-                >
-                  Log In
-                </Button>
-                <Button
-                  onClick={handleJoinQuest}
-                  className="bg-gradient-to-r from-sunshine-orange to-warm-pink text-white hover:shadow-lg transition-all transform hover:scale-105"
-                  data-testid="button-join"
-                >
-                  Join Quest
-                </Button>
-              </>
+              <Button
+                onClick={handleLogin}
+                className="bg-quest-blue text-white hover:bg-blue-600"
+                data-testid="button-login"
+              >
+                Log In
+              </Button>
             )}
           </div>
 
@@ -143,22 +130,13 @@ export default function Navbar() {
                 </Button>
               </div>
             ) : (
-              <div className="space-y-2">
-                <Button
-                  onClick={handleLogin}
-                  className="w-full bg-quest-blue text-white hover:bg-blue-600"
-                  data-testid="button-login-mobile"
-                >
-                  Log In
-                </Button>
-                <Button
-                  onClick={handleJoinQuest}
-                  className="w-full bg-gradient-to-r from-sunshine-orange to-warm-pink text-white"
-                  data-testid="button-join-mobile"
-                >
-                  Join Quest
-                </Button>
-              </div>
+              <Button
+                onClick={handleLogin}
+                className="w-full bg-quest-blue text-white hover:bg-blue-600"
+                data-testid="button-login-mobile"
+              >
+                Log In
+              </Button>
             )}
           </div>
         )}
