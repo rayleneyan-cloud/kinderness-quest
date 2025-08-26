@@ -1,4 +1,4 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCurrentUser } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
@@ -17,6 +17,7 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
   const currentUser = getCurrentUser();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!currentUser) {
@@ -61,6 +62,50 @@ export default function Dashboard() {
   const userRank = leaderboard.findIndex((user: any) => user.id === currentUser.id) + 1;
   const opportunities = (opportunitiesData as any)?.posts || [];
   const participations = (participationsData as any)?.participations || [];
+
+  const joinQuestMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      if (!currentUser) {
+        throw new Error("You must be logged in to join a quest!");
+      }
+      
+      const response = await apiRequest("POST", `/api/posts/${postId}/join`, { userId: currentUser.id });
+      return await response.json();
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Quest Joined! 🎉",
+        description: `${data.message} You now have ${data.totalPoints} total Kindness Points!`,
+      });
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser?.id, "participations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to Join Quest",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleJoinQuest = (postId: string, event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    if (!currentUser) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to join community service opportunities.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    joinQuestMutation.mutate(postId);
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -407,8 +452,14 @@ export default function Dashboard() {
                                       </span>
                                     </div>
                                   </div>
-                                  <Button size="sm" className="bg-gradient-to-r from-quest-blue to-adventure-green text-white hover:shadow-md">
-                                    Join Quest
+                                  <Button 
+                                    size="sm" 
+                                    className="bg-gradient-to-r from-quest-blue to-adventure-green text-white hover:shadow-md"
+                                    onClick={(e) => handleJoinQuest(post.id, e)}
+                                    disabled={joinQuestMutation.isPending}
+                                    data-testid={`button-join-${post.id}`}
+                                  >
+                                    {joinQuestMutation.isPending ? "Joining..." : "Join Quest"}
                                   </Button>
                                 </div>
                               </div>
