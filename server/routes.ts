@@ -165,6 +165,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/posts/:postId/approve", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      
+      // Get the post to verify it exists and get author info
+      const posts = await storage.getPosts();
+      const post = posts.find(p => p.id === postId);
+      
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      
+      if (post.status !== "pending") {
+        return res.status(400).json({ message: "Post is not pending approval" });
+      }
+      
+      // Manually approve the post with default points
+      const pointsToAward = 50; // Default points for manual approval
+      
+      const updatedPost = await storage.updatePost(postId, {
+        status: "approved",
+        pointsAwarded: pointsToAward,
+        approvedAt: new Date(),
+        moderationReason: "Manually approved during testing"
+      });
+      
+      // Award points to the author
+      await storage.updateUserPoints(post.authorId, pointsToAward);
+      
+      res.json({ 
+        post: updatedPost,
+        pointsAwarded: pointsToAward,
+        message: "Post approved successfully"
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to approve post" });
+    }
+  });
+
   // Quotes routes
   app.get("/api/quotes/today", async (req, res) => {
     try {

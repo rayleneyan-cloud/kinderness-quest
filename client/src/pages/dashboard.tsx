@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { getCurrentUser } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
@@ -7,12 +7,15 @@ import Footer from "@/components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Star, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { Trophy, Star, Clock, CheckCircle, XCircle, AlertCircle, ThumbsUp } from "lucide-react";
 import { Link } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const currentUser = getCurrentUser();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!currentUser) {
@@ -58,6 +61,29 @@ export default function Dashboard() {
         return "bg-yellow-100 text-yellow-800";
     }
   };
+
+  const approvePostMutation = useMutation({
+    mutationFn: async (postId: string) => {
+      return apiRequest(`/api/posts/${postId}/approve`, {
+        method: "POST"
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts/user", currentUser?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard"] });
+      toast({
+        title: "Post Approved!",
+        description: "Your post has been approved and you've earned kindness points!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to approve post",
+        variant: "destructive",
+      });
+    },
+  });
 
   return (
     <div className="min-h-screen bg-soft-cream">
@@ -182,6 +208,26 @@ export default function Dashboard() {
                           )}
                         </div>
                         
+                        {post.status === "pending" && (
+                          <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                            <div className="flex items-center justify-between">
+                              <p className="text-sm text-yellow-800">
+                                <strong>Status:</strong> Waiting for AI moderation (OpenAI quota limit reached)
+                              </p>
+                              <Button
+                                size="sm"
+                                onClick={() => approvePostMutation.mutate(post.id)}
+                                disabled={approvePostMutation.isPending}
+                                className="bg-green-600 hover:bg-green-700 text-white"
+                                data-testid={`button-approve-${post.id}`}
+                              >
+                                <ThumbsUp className="h-4 w-4 mr-1" />
+                                Approve Now
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+
                         {post.status === "rejected" && post.moderationReason && (
                           <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-md">
                             <p className="text-sm text-red-800">
