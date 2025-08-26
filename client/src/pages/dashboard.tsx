@@ -222,7 +222,7 @@ export default function Dashboard() {
             <Card>
               <CardContent className="p-0">
                 <Tabs defaultValue="my-posts" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3 p-1 m-4 mb-0">
+                  <TabsList className="grid w-full grid-cols-3 p-1 m-4 mb-0 bg-gray-100">
                     <TabsTrigger value="my-posts" data-testid="tab-my-posts">My Posts</TabsTrigger>
                     <TabsTrigger value="opportunities" data-testid="tab-opportunities">Available Opportunities</TabsTrigger>
                     <TabsTrigger value="joined-quests" data-testid="tab-joined-quests">Joined Quests</TabsTrigger>
