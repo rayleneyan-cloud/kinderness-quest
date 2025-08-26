@@ -30,8 +30,8 @@ export default function Opportunities() {
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
-  const posts = postsData?.posts || [];
-  const stats = statsData?.stats || {
+  const posts = (postsData as any)?.posts || [];
+  const stats = (statsData as any)?.stats || {
     activeOpportunities: 0,
     totalHeroes: 0,
     totalKindnessPoints: 0,

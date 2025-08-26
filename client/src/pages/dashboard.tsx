@@ -36,8 +36,8 @@ export default function Dashboard() {
     return null;
   }
 
-  const userPosts = userPostsData?.posts || [];
-  const leaderboard = leaderboardData?.leaderboard || [];
+  const userPosts = (userPostsData as any)?.posts || [];
+  const leaderboard = (leaderboardData as any)?.leaderboard || [];
   const userRank = leaderboard.findIndex((user: any) => user.id === currentUser.id) + 1;
 
   const getStatusIcon = (status: string) => {
@@ -64,9 +64,8 @@ export default function Dashboard() {
 
   const approvePostMutation = useMutation({
     mutationFn: async (postId: string) => {
-      return apiRequest(`/api/posts/${postId}/approve`, {
-        method: "POST"
-      });
+      const response = await apiRequest("POST", `/api/posts/${postId}/approve`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts/user", currentUser?.id] });
