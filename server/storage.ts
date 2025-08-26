@@ -227,8 +227,8 @@ export class DatabaseStorage implements IStorage {
       throw new Error("Quest not found!");
     }
 
-    // Award initial points for joining (25% of post's total points)
-    const joinPoints = Math.floor((post.pointsAwarded || 50) * 0.25);
+    // Award 25 kindness points for joining any quest
+    const joinPoints = 25;
 
     // Create participation record
     const [participation] = await db

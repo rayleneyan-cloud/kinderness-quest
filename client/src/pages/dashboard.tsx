@@ -74,8 +74,8 @@ export default function Dashboard() {
     },
     onSuccess: (data: any) => {
       toast({
-        title: "Quest Joined! 🎉",
-        description: `${data.message} You now have ${data.totalPoints} total Kindness Points!`,
+        title: "Quest Joined Successfully!",
+        description: `You earned 25 kindness points! Total points: ${data.totalPoints}. Check your Joined Quests tab to see your participation.`,
       });
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
@@ -104,7 +104,22 @@ export default function Dashboard() {
       return;
     }
     
-    joinQuestMutation.mutate(postId);
+    // Check if already joined
+    const alreadyJoined = participations.some((p: any) => p.postId === postId);
+    if (alreadyJoined) {
+      toast({
+        title: "Already Joined",
+        description: "You've already joined this quest! Check your Joined Quests tab.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Show confirmation dialog
+    const confirmed = window.confirm("Are you sure you want to join this quest? You'll earn 25 kindness points for participating!");
+    if (confirmed) {
+      joinQuestMutation.mutate(postId);
+    }
   };
 
   const getStatusIcon = (status: string) => {
