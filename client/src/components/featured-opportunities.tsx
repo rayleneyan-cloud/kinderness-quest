@@ -18,16 +18,17 @@ export default function FeaturedOpportunities() {
         throw new Error("You must be logged in to join a quest!");
       }
       
-      // Here we could implement actual join logic, for now we'll just show a success message
-      return { success: true, postId };
+      const response = await apiRequest("POST", `/api/posts/${postId}/join`, { userId: currentUser.id });
+      return await response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({
         title: "Quest Joined! 🎉",
-        description: "You've successfully joined this community service opportunity. Check your dashboard for details!",
+        description: `${data.message} You now have ${data.totalPoints} total Kindness Points!`,
       });
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser?.id, "participations"] });
     },
     onError: (error: any) => {
       toast({

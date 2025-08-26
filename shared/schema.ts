@@ -42,6 +42,15 @@ export const kindnessQuotes = pgTable("kindness_quotes", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const participations = pgTable("participations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  postId: varchar("post_id").notNull().references(() => posts.id),
+  joinedAt: timestamp("joined_at").defaultNow(),
+  pointsEarned: integer("points_earned").default(0),
+  status: text("status").notNull().default("joined"), // joined, completed, cancelled
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -83,6 +92,12 @@ export const insertQuoteSchema = createInsertSchema(kindnessQuotes).omit({
   isActive: true,
 });
 
+export const insertParticipationSchema = createInsertSchema(participations).omit({
+  id: true,
+  joinedAt: true,
+  pointsEarned: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -90,3 +105,5 @@ export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type KindnessQuote = typeof kindnessQuotes.$inferSelect;
 export type InsertKindnessQuote = z.infer<typeof insertQuoteSchema>;
+export type Participation = typeof participations.$inferSelect;
+export type InsertParticipation = z.infer<typeof insertParticipationSchema>;

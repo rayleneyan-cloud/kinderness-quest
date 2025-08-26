@@ -243,6 +243,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Participation routes
+  app.post("/api/posts/:postId/join", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const { userId } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      // Check if user exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if post exists and is approved
+      const post = await storage.getPost(postId);
+      if (!post) {
+        return res.status(404).json({ message: "Quest not found" });
+      }
+
+      if (post.status !== "approved") {
+        return res.status(400).json({ message: "Quest is not available for joining" });
+      }
+
+      // Join the quest
+      const participation = await storage.joinEvent(userId, postId);
+      
+      // Get updated user points
+      const updatedUser = await storage.getUser(userId);
+      
+      res.json({
+        participation,
+        pointsEarned: participation.pointsEarned,
+        totalPoints: updatedUser?.kindnessPoints || 0,
+        message: `Successfully joined quest! You earned ${participation.pointsEarned} Kindness Points!`
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Failed to join quest" });
+    }
+  });
+
+  app.get("/api/users/:userId/participations", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      const participations = await storage.getUserParticipations(userId);
+      
+      // Get post details for each participation
+      const participationsWithPosts = await Promise.all(
+        participations.map(async (participation) => {
+          const post = await storage.getPost(participation.postId);
+          return {
+            ...participation,
+            post
+          };
+        })
+      );
+      
+      res.json({ participations: participationsWithPosts });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to get user participations" });
+    }
+  });
+
   // Leaderboard routes
   app.get("/api/leaderboard", async (req, res) => {
     try {

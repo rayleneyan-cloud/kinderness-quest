@@ -1,7 +1,7 @@
-import { type User, type InsertUser, type Post, type InsertPost, type KindnessQuote, type InsertKindnessQuote, users, posts, kindnessQuotes } from "@shared/schema";
+import { type User, type InsertUser, type Post, type InsertPost, type KindnessQuote, type InsertKindnessQuote, type Participation, type InsertParticipation, users, posts, kindnessQuotes, participations } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -24,6 +24,11 @@ export interface IStorage {
   
   // Leaderboard
   getLeaderboard(limit?: number): Promise<User[]>;
+  
+  // Participations
+  getUserParticipations(userId: string): Promise<Participation[]>;
+  joinEvent(userId: string, postId: string): Promise<Participation>;
+  hasUserJoined(userId: string, postId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -198,6 +203,62 @@ export class DatabaseStorage implements IStorage {
       .limit(limit);
     return result;
   }
+
+  // Participations
+  async getUserParticipations(userId: string): Promise<Participation[]> {
+    const result = await db
+      .select()
+      .from(participations)
+      .where(eq(participations.userId, userId))
+      .orderBy(desc(participations.joinedAt));
+    return result;
+  }
+
+  async joinEvent(userId: string, postId: string): Promise<Participation> {
+    // Check if user already joined
+    const existing = await this.hasUserJoined(userId, postId);
+    if (existing) {
+      throw new Error("You have already joined this quest!");
+    }
+
+    // Get the post to determine points to award
+    const post = await this.getPost(postId);
+    if (!post) {
+      throw new Error("Quest not found!");
+    }
+
+    // Award initial points for joining (25% of post's total points)
+    const joinPoints = Math.floor((post.pointsAwarded || 50) * 0.25);
+
+    // Create participation record
+    const [participation] = await db
+      .insert(participations)
+      .values({
+        userId,
+        postId,
+        pointsEarned: joinPoints,
+        status: "joined",
+      })
+      .returning();
+
+    // Award points to user
+    await this.updateUserPoints(userId, joinPoints);
+
+    return participation;
+  }
+
+  async hasUserJoined(userId: string, postId: string): Promise<boolean> {
+    const [existing] = await db
+      .select()
+      .from(participations)
+      .where(and(
+        eq(participations.userId, userId),
+        eq(participations.postId, postId)
+      ))
+      .limit(1);
+    
+    return !!existing;
+  }
 }
 
 // Keep MemStorage for reference but use DatabaseStorage as default
@@ -365,6 +426,22 @@ export class MemStorage implements IStorage {
     return Array.from(this.users.values())
       .sort((a, b) => b.kindnessPoints - a.kindnessPoints)
       .slice(0, limit);
+  }
+
+  // Participations (stub methods for MemStorage)
+  async getUserParticipations(userId: string): Promise<Participation[]> {
+    // MemStorage stub - not implemented
+    return [];
+  }
+
+  async joinEvent(userId: string, postId: string): Promise<Participation> {
+    // MemStorage stub - throw error to encourage database usage
+    throw new Error("Join functionality requires database storage");
+  }
+
+  async hasUserJoined(userId: string, postId: string): Promise<boolean> {
+    // MemStorage stub - always return false
+    return false;
   }
 }
 

@@ -42,6 +42,16 @@ export default function Dashboard() {
     },
   });
 
+  // Query for user participations
+  const { data: participationsData, isLoading: participationsLoading } = useQuery({
+    queryKey: ["/api/users", currentUser?.id, "participations"],
+    enabled: !!currentUser,
+    queryFn: async () => {
+      const response = await fetch(`/api/users/${currentUser?.id}/participations`);
+      return response.json();
+    },
+  });
+
   if (!currentUser) {
     return null;
   }
@@ -50,6 +60,7 @@ export default function Dashboard() {
   const leaderboard = (leaderboardData as any)?.leaderboard || [];
   const userRank = leaderboard.findIndex((user: any) => user.id === currentUser.id) + 1;
   const opportunities = (opportunitiesData as any)?.posts || [];
+  const participations = (participationsData as any)?.participations || [];
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -211,9 +222,10 @@ export default function Dashboard() {
             <Card>
               <CardContent className="p-0">
                 <Tabs defaultValue="my-posts" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2 p-1 m-4 mb-0">
+                  <TabsList className="grid w-full grid-cols-3 p-1 m-4 mb-0">
                     <TabsTrigger value="my-posts" data-testid="tab-my-posts">My Posts</TabsTrigger>
                     <TabsTrigger value="opportunities" data-testid="tab-opportunities">Available Opportunities</TabsTrigger>
+                    <TabsTrigger value="joined-quests" data-testid="tab-joined-quests">Joined Quests</TabsTrigger>
                   </TabsList>
                   
                   {/* My Posts Tab */}
@@ -415,6 +427,81 @@ export default function Dashboard() {
                           </div>
                         )}
                       </>
+                    )}
+                  </TabsContent>
+
+                  {/* Joined Quests Tab */}
+                  <TabsContent value="joined-quests" className="p-6 pt-4">
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="text-2xl font-bold text-friendly-dark">
+                        My Joined Quests
+                      </h2>
+                    </div>
+                    
+                    {participationsLoading ? (
+                      <div className="text-center py-8">
+                        <p className="text-gray-600">Loading your joined quests...</p>
+                      </div>
+                    ) : participations.length === 0 ? (
+                      <div className="text-center py-8">
+                        <p className="text-gray-600 mb-4">
+                          You haven't joined any community service opportunities yet.
+                        </p>
+                        <Button 
+                          onClick={() => (document.querySelector('[data-testid="tab-opportunities"]') as HTMLElement)?.click()}
+                          className="bg-gradient-to-r from-quest-blue to-adventure-green text-white"
+                        >
+                          Browse Available Opportunities
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {participations.map((participation: any) => (
+                          <div
+                            key={participation.id}
+                            className="border rounded-lg p-4 hover:shadow-md transition-shadow"
+                            data-testid={`joined-quest-${participation.id}`}
+                          >
+                            <div className="flex items-start justify-between mb-2">
+                              <h3 className="font-semibold text-lg text-friendly-dark">
+                                {participation.post?.title}
+                              </h3>
+                              <div className="flex items-center space-x-2">
+                                <Badge className="bg-adventure-green text-white">
+                                  +{participation.pointsEarned} Points Earned
+                                </Badge>
+                                <Badge className={`${getStatusColor(participation.status)}`}>
+                                  {participation.status.charAt(0).toUpperCase() + participation.status.slice(1)}
+                                </Badge>
+                              </div>
+                            </div>
+                            
+                            <p className="text-gray-600 mb-3">
+                              {participation.post?.description}
+                            </p>
+                            
+                            <div className="flex items-center justify-between text-sm text-gray-500">
+                              <div className="flex items-center space-x-4">
+                                <span className="flex items-center">
+                                  <Calendar className="mr-1 h-4 w-4" />
+                                  Joined: {new Date(participation.joinedAt).toLocaleDateString()}
+                                </span>
+                                <span className="flex items-center">
+                                  <MapPin className="mr-1 h-4 w-4" />
+                                  {participation.post?.location}
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                {participation.status === "joined" && (
+                                  <Button size="sm" variant="outline" className="text-adventure-green border-adventure-green">
+                                    Mark as Completed
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </TabsContent>
                 </Tabs>
