@@ -473,6 +473,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         scores = { "Animal Kindness Points": totalAnimalPoints };
         pointsEarned = quiz.pointsAwarded;
 
+      } else if (quiz.name === "Environment Kindness Quiz") {
+        // Points-based scoring for Environment Quiz
+        let totalEnvironmentPoints = 0;
+        
+        answers.forEach((answerIndex: number, questionIndex: number) => {
+          const question = questions[questionIndex];
+          if (question && Array.isArray(question.options) && question.options[answerIndex]) {
+            const selectedOption = question.options[answerIndex] as { text: string; points: number };
+            totalEnvironmentPoints += selectedOption.points || 0;
+          }
+        });
+
+        // Determine environment kindness level based on total points
+        if (totalEnvironmentPoints >= 85) {
+          result = "Eco Champion";
+        } else if (totalEnvironmentPoints >= 65) {
+          result = "Green Friend";
+        } else if (totalEnvironmentPoints >= 45) {
+          result = "Earth Helper";
+        } else {
+          result = "Getting Started";
+        }
+
+        scores = { "Environment Kindness Points": totalEnvironmentPoints };
+        pointsEarned = quiz.pointsAwarded;
+
       } else {
         // Service type scoring for Community Service Match Quiz
         const serviceTypes = quiz.serviceTypes as string[];

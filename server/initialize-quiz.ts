@@ -489,8 +489,132 @@ export async function initializeAnimalQuiz() {
   }
 }
 
+export async function initializeEnvironmentQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "Environment Kindness Quiz");
+    
+    if (existingQuiz) {
+      console.log("Environment Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "Environment Kindness Quiz",
+      description: "10 questions about helping the environment and protecting our planet!",
+      icon: "Leaf",
+      totalQuestions: 10,
+      pointsAwarded: 50,
+      serviceTypes: ["Eco Champion", "Green Friend", "Earth Helper", "Getting Started"],
+    });
+
+    console.log("Created Environment Quiz:", quiz.id);
+
+    // Create the 10 questions from the Python code
+    const questions = [
+      {
+        text: "You see trash on the sidewalk. What do you do?",
+        options: [
+          { text: "Pick it up and throw it away", points: 10 },
+          { text: "Ignore it", points: 1 },
+          { text: "Tell someone else to pick it up", points: 5 }
+        ]
+      },
+      {
+        text: "Do you recycle at home?",
+        options: [
+          { text: "Always", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      },
+      {
+        text: "How often do you turn off lights when leaving a room?",
+        options: [
+          { text: "Always", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Rarely", points: 1 }
+        ]
+      },
+      {
+        text: "Would you volunteer for a park cleanup?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you try to use less plastic?",
+        options: [
+          { text: "Yes, I use reusable bags and bottles", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you plant trees in your community?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you compost food scraps?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you bike or walk instead of driving if possible?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you support wildlife conservation programs?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "How often do you talk to friends about protecting nature?",
+        options: [
+          { text: "Often", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      }
+    ];
+
+    // Create questions in database
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: questions[i].text,
+        options: questions[i].options,
+      });
+    }
+
+    console.log(`Created ${questions.length} questions for Environment Quiz`);
+  } catch (error) {
+    console.error("Error initializing Environment Quiz:", error);
+  }
+}
+
 export async function initializeAllQuizzes() {
   await initializeCommunityServiceMatchQuiz();
   await initializeKindnessQuiz();
   await initializeAnimalQuiz();
+  await initializeEnvironmentQuiz();
 }
