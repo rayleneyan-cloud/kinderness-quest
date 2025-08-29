@@ -858,6 +858,129 @@ export async function initializeHealthQuiz() {
   }
 }
 
+export async function initializeHelpingPeopleQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "Helping People Kindness Quiz");
+    
+    if (existingQuiz) {
+      console.log("Helping People Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "Helping People Kindness Quiz",
+      description: "10 questions about helping people in need and making a difference in others' lives!",
+      icon: "Users",
+      totalQuestions: 10,
+      pointsAwarded: 50,
+      serviceTypes: ["People Helper Champion", "Community Helper", "Kind Supporter", "Getting Started"],
+    });
+
+    console.log("Created Helping People Quiz:", quiz.id);
+
+    // Create the 10 questions from the Python code
+    const questions = [
+      {
+        text: "Would you help carry groceries for someone?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you donate clothes to charity?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you hold doors open for people?",
+        options: [
+          { text: "Always", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      },
+      {
+        text: "Would you help an elderly neighbor with chores?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you share snacks with classmates?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you help someone carry heavy bags?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you help new kids at school make friends?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you volunteer at a homeless shelter?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you listen to friends when they have problems?",
+        options: [
+          { text: "Always", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      },
+      {
+        text: "Would you help organize a charity fundraiser?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      }
+    ];
+
+    // Create questions in database
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: questions[i].text,
+        options: questions[i].options,
+      });
+    }
+
+    console.log(`Created ${questions.length} questions for Helping People Quiz`);
+  } catch (error) {
+    console.error("Error initializing Helping People Quiz:", error);
+  }
+}
+
 export async function initializeAllQuizzes() {
   await initializeCommunityServiceMatchQuiz();
   await initializeKindnessQuiz();
@@ -865,4 +988,5 @@ export async function initializeAllQuizzes() {
   await initializeEnvironmentQuiz();
   await initializeEducationQuiz();
   await initializeHealthQuiz();
+  await initializeHelpingPeopleQuiz();
 }
