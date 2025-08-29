@@ -445,7 +445,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         scores = { "Kindness Points": totalKindnessPoints };
-        pointsEarned = quiz.pointsAwarded; // Standard quiz completion points
+        pointsEarned = quiz.pointsAwarded;
+
+      } else if (quiz.name === "Animal Kindness Quiz") {
+        // Points-based scoring for Animal Quiz
+        let totalAnimalPoints = 0;
+        
+        answers.forEach((answerIndex: number, questionIndex: number) => {
+          const question = questions[questionIndex];
+          if (question && Array.isArray(question.options) && question.options[answerIndex]) {
+            const selectedOption = question.options[answerIndex] as { text: string; points: number };
+            totalAnimalPoints += selectedOption.points || 0;
+          }
+        });
+
+        // Determine animal kindness level based on total points
+        if (totalAnimalPoints >= 85) {
+          result = "Animal Lover";
+        } else if (totalAnimalPoints >= 65) {
+          result = "Animal Friend";
+        } else if (totalAnimalPoints >= 45) {
+          result = "Animal Helper";
+        } else {
+          result = "Getting Started";
+        }
+
+        scores = { "Animal Kindness Points": totalAnimalPoints };
+        pointsEarned = quiz.pointsAwarded;
 
       } else {
         // Service type scoring for Community Service Match Quiz

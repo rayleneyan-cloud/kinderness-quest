@@ -1,0 +1,63 @@
+# environment_quiz.py
+# A 10-question kindness quiz about helping the environment
+
+def ask_question(question, options):
+    print("\n" + question)
+    for i, option in enumerate(options, start=1):
+        print(f"{i}. {option[0]}")
+    while True:
+        try:
+            choice = int(input("Choose 1, 2, or 3: "))
+            if 1 <= choice <= len(options):
+                return options[choice - 1][1]
+            else:
+                print("Please enter a valid number.")
+        except ValueError:
+            print("Please enter a valid number.")
+
+def main():
+    print("🌿 Welcome to the Environment Kindness Quiz! 🌿")
+    print("Answer the questions to see how many kindness points you earn.\n")
+
+    questions = [
+        ("You see trash on the sidewalk. What do you do?",
+         [("Pick it up and throw it away", 10), ("Ignore it", 1), ("Tell someone else to pick it up", 5)]),
+
+        ("Do you recycle at home?",
+         [("Always", 10), ("Sometimes", 5), ("Never", 1)]),
+
+        ("How often do you turn off lights when leaving a room?",
+         [("Always", 10), ("Sometimes", 5), ("Rarely", 1)]),
+
+        ("Would you volunteer for a park cleanup?",
+         [("Yes", 10), ("Maybe", 5), ("No", 1)]),
+
+        ("Do you try to use less plastic?",
+         [("Yes, I use reusable bags and bottles", 10), ("Sometimes", 5), ("No", 1)]),
+
+        ("Would you plant trees in your community?",
+         [("Yes", 10), ("Maybe", 5), ("No", 1)]),
+
+        ("Do you compost food scraps?",
+         [("Yes", 10), ("Sometimes", 5), ("No", 1)]),
+
+        ("Would you bike or walk instead of driving if possible?",
+         [("Yes", 10), ("Sometimes", 5), ("No", 1)]),
+
+        ("Do you support wildlife conservation programs?",
+         [("Yes", 10), ("Sometimes", 5), ("No", 1)]),
+
+        ("How often do you talk to friends about protecting nature?",
+         [("Often", 10), ("Sometimes", 5), ("Never", 1)])
+    ]
+
+    total_points = 0
+    for q in questions:
+        total_points += ask_question(q[0], q[1])
+
+    print(f"\nYou earned {total_points} kindness points!")
+
+if __name__ == "__main__":
+    main()
+
+

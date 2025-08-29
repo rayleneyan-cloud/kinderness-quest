@@ -366,7 +366,131 @@ export async function initializeKindnessQuiz() {
   }
 }
 
+export async function initializeAnimalQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "Animal Kindness Quiz");
+    
+    if (existingQuiz) {
+      console.log("Animal Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "Animal Kindness Quiz",
+      description: "10 questions about helping animals and discovering your compassion for our furry friends!",
+      icon: "Paw",
+      totalQuestions: 10,
+      pointsAwarded: 50,
+      serviceTypes: ["Animal Lover", "Animal Friend", "Animal Helper", "Getting Started"],
+    });
+
+    console.log("Created Animal Quiz:", quiz.id);
+
+    // Create the 10 questions from the Python code
+    const questions = [
+      {
+        text: "You see a stray dog in your neighborhood. What do you do?",
+        options: [
+          { text: "Call a local shelter", points: 10 },
+          { text: "Give it food and water", points: 8 },
+          { text: "Ignore it", points: 2 }
+        ]
+      },
+      {
+        text: "A bird is injured in your yard. What's your action?",
+        options: [
+          { text: "Take it to a vet or rescue center", points: 10 },
+          { text: "Try to help it yourself", points: 6 },
+          { text: "Do nothing", points: 1 }
+        ]
+      },
+      {
+        text: "How do you feel about adopting pets from shelters?",
+        options: [
+          { text: "I would love to adopt", points: 10 },
+          { text: "Maybe someday", points: 5 },
+          { text: "I prefer buying from breeders", points: 2 }
+        ]
+      },
+      {
+        text: "Someone is giving away free puppies online. What would you do?",
+        options: [
+          { text: "Share the post to help them find homes", points: 8 },
+          { text: "Adopt one if possible", points: 10 },
+          { text: "Ignore it", points: 3 }
+        ]
+      },
+      {
+        text: "Your neighbor's cat often wanders near traffic. What do you do?",
+        options: [
+          { text: "Tell your neighbor kindly", points: 8 },
+          { text: "Try to bring the cat inside", points: 10 },
+          { text: "Nothing, not my problem", points: 2 }
+        ]
+      },
+      {
+        text: "Would you volunteer at an animal shelter?",
+        options: [
+          { text: "Yes, absolutely", points: 10 },
+          { text: "Maybe if I had time", points: 6 },
+          { text: "No, not interested", points: 1 }
+        ]
+      },
+      {
+        text: "You find a lost dog tag with a phone number. What's next?",
+        options: [
+          { text: "Call the number right away", points: 10 },
+          { text: "Wait to see if the dog shows up", points: 5 },
+          { text: "Ignore it", points: 1 }
+        ]
+      },
+      {
+        text: "Someone is mistreating a pet. What would you do?",
+        options: [
+          { text: "Report to authorities", points: 10 },
+          { text: "Confront them", points: 6 },
+          { text: "Walk away", points: 1 }
+        ]
+      },
+      {
+        text: "Do you donate to animal charities?",
+        options: [
+          { text: "Yes, whenever I can", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      },
+      {
+        text: "If you had a free weekend, would you foster an animal?",
+        options: [
+          { text: "Definitely", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      }
+    ];
+
+    // Create questions in database
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: questions[i].text,
+        options: questions[i].options,
+      });
+    }
+
+    console.log(`Created ${questions.length} questions for Animal Quiz`);
+  } catch (error) {
+    console.error("Error initializing Animal Quiz:", error);
+  }
+}
+
 export async function initializeAllQuizzes() {
   await initializeCommunityServiceMatchQuiz();
   await initializeKindnessQuiz();
+  await initializeAnimalQuiz();
 }

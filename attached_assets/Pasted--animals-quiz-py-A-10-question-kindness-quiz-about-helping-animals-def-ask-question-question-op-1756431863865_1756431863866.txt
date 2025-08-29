@@ -1,0 +1,63 @@
+# animals_quiz.py
+# A 10-question kindness quiz about helping animals
+
+def ask_question(question, options):
+    print("\n" + question)
+    for i, option in enumerate(options, start=1):
+        print(f"{i}. {option[0]}")
+    while True:
+        try:
+            choice = int(input("Choose 1, 2, or 3: "))
+            if 1 <= choice <= len(options):
+                return options[choice - 1][1]  # return the points for this answer
+            else:
+                print("Please enter a valid number.")
+        except ValueError:
+            print("Please enter a valid number.")
+
+def main():
+    print("🐾 Welcome to the Animal Kindness Quiz! 🐾")
+    print("Answer the questions to see how many kindness points you earn.\n")
+
+    questions = [
+        ("You see a stray dog in your neighborhood. What do you do?",
+         [("Call a local shelter", 10), ("Give it food and water", 8), ("Ignore it", 2)]),
+
+        ("A bird is injured in your yard. What's your action?",
+         [("Take it to a vet or rescue center", 10), ("Try to help it yourself", 6), ("Do nothing", 1)]),
+
+        ("How do you feel about adopting pets from shelters?",
+         [("I would love to adopt", 10), ("Maybe someday", 5), ("I prefer buying from breeders", 2)]),
+
+        ("Someone is giving away free puppies online. What would you do?",
+         [("Share the post to help them find homes", 8), ("Adopt one if possible", 10), ("Ignore it", 3)]),
+
+        ("Your neighbor's cat often wanders near traffic. What do you do?",
+         [("Tell your neighbor kindly", 8), ("Try to bring the cat inside", 10), ("Nothing, not my problem", 2)]),
+
+        ("Would you volunteer at an animal shelter?",
+         [("Yes, absolutely", 10), ("Maybe if I had time", 6), ("No, not interested", 1)]),
+
+        ("You find a lost dog tag with a phone number. What's next?",
+         [("Call the number right away", 10), ("Wait to see if the dog shows up", 5), ("Ignore it", 1)]),
+
+        ("Someone is mistreating a pet. What would you do?",
+         [("Report to authorities", 10), ("Confront them", 6), ("Walk away", 1)]),
+
+        ("Do you donate to animal charities?",
+         [("Yes, whenever I can", 10), ("Sometimes", 5), ("Never", 1)]),
+
+        ("If you had a free weekend, would you foster an animal?",
+         [("Definitely", 10), ("Maybe", 5), ("No", 1)])
+    ]
+
+    total_points = 0
+    for q in questions:
+        total_points += ask_question(q[0], q[1])
+
+    print(f"\nYou earned {total_points} kindness points!")
+
+if __name__ == "__main__":
+    main()
+
+

@@ -46,12 +46,14 @@ Preferred communication style: Simple, everyday language.
 - **Points System**: AI-determined point awards (25-100) based on community impact potential
 
 ## Quiz System
-- **Dual Quiz Implementation**: Two fully functional quizzes with different scoring systems
+- **Triple Quiz Implementation**: Three fully functional quizzes with different scoring systems
   - Community Service Match Quiz: 20 questions using service type categorization (Animal Rescue, Environment, Helping People, Community Building) - Awards 100 points
   - How Kind You Are Quiz: 20 questions using points-based scoring system with kindness level results (Extremely Kind, Very Kind, Kind, Getting There) - Awards 75 points
+  - Animal Kindness Quiz: 10 questions using points-based scoring system with animal lover level results (Animal Lover, Animal Friend, Animal Helper, Getting Started) - Awards 50 points
 - **Interactive Interface**: Real-time progress tracking, question navigation, and immediate result display
 - **Result System**: Personalized recommendations based on quiz outcomes with detailed scoring breakdowns
-- **Completion Tracking**: Prevents quiz retaking to maintain fairness and point integrity
+- **No Authentication Required**: All quizzes accessible to guest users with encouragement to sign up for point tracking
+- **Completion Tracking**: Prevents quiz retaking for logged-in users to maintain fairness and point integrity
 
 ## External Dependencies
 
