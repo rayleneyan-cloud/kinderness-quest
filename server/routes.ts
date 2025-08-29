@@ -499,6 +499,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         scores = { "Environment Kindness Points": totalEnvironmentPoints };
         pointsEarned = quiz.pointsAwarded;
 
+      } else if (quiz.name === "Education Kindness Quiz") {
+        // Points-based scoring for Education Quiz
+        let totalEducationPoints = 0;
+        
+        answers.forEach((answerIndex: number, questionIndex: number) => {
+          const question = questions[questionIndex];
+          if (question && Array.isArray(question.options) && question.options[answerIndex]) {
+            const selectedOption = question.options[answerIndex] as { text: string; points: number };
+            totalEducationPoints += selectedOption.points || 0;
+          }
+        });
+
+        // Determine education kindness level based on total points
+        if (totalEducationPoints >= 85) {
+          result = "Education Champion";
+        } else if (totalEducationPoints >= 65) {
+          result = "Learning Helper";
+        } else if (totalEducationPoints >= 45) {
+          result = "Study Buddy";
+        } else {
+          result = "Getting Started";
+        }
+
+        scores = { "Education Kindness Points": totalEducationPoints };
+        pointsEarned = quiz.pointsAwarded;
+
       } else {
         // Service type scoring for Community Service Match Quiz
         const serviceTypes = quiz.serviceTypes as string[];

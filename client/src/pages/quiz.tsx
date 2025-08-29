@@ -311,6 +311,11 @@ export function QuizPage() {
                     You scored {result.scores["Environment Kindness Points"]} environment kindness points!
                   </p>
                 )}
+                {result.scores && quiz.name === "Education Kindness Quiz" && (
+                  <p className="text-lg text-green-700">
+                    You scored {result.scores["Education Kindness Points"]} education kindness points!
+                  </p>
+                )}
                 {!currentUser && (
                   <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                     <p className="text-blue-800 font-medium">

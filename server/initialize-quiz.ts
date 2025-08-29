@@ -612,9 +612,133 @@ export async function initializeEnvironmentQuiz() {
   }
 }
 
+export async function initializeEducationQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "Education Kindness Quiz");
+    
+    if (existingQuiz) {
+      console.log("Education Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "Education Kindness Quiz",
+      description: "10 questions about helping others learn and supporting education!",
+      icon: "Book",
+      totalQuestions: 10,
+      pointsAwarded: 50,
+      serviceTypes: ["Education Champion", "Learning Helper", "Study Buddy", "Getting Started"],
+    });
+
+    console.log("Created Education Quiz:", quiz.id);
+
+    // Create the 10 questions from the Python code
+    const questions = [
+      {
+        text: "Would you help younger kids with homework?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you donate books to a library?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you join a school fundraiser?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you share school supplies with classmates?",
+        options: [
+          { text: "Always", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      },
+      {
+        text: "Would you volunteer at a reading program?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you help teach technology to older adults?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you donate old supplies to schools?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you help organize a book drive?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you read stories to younger kids?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you share study tips with friends?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      }
+    ];
+
+    // Create questions in database
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: questions[i].text,
+        options: questions[i].options,
+      });
+    }
+
+    console.log(`Created ${questions.length} questions for Education Quiz`);
+  } catch (error) {
+    console.error("Error initializing Education Quiz:", error);
+  }
+}
+
 export async function initializeAllQuizzes() {
   await initializeCommunityServiceMatchQuiz();
   await initializeKindnessQuiz();
   await initializeAnimalQuiz();
   await initializeEnvironmentQuiz();
+  await initializeEducationQuiz();
 }
