@@ -1,4 +1,13 @@
-import { type User, type InsertUser, type Post, type InsertPost, type KindnessQuote, type InsertKindnessQuote, type Participation, type InsertParticipation, users, posts, kindnessQuotes, participations } from "@shared/schema";
+import { 
+  type User, type InsertUser, 
+  type Post, type InsertPost, 
+  type KindnessQuote, type InsertKindnessQuote, 
+  type Participation, type InsertParticipation,
+  type Quiz, type InsertQuiz,
+  type QuizQuestion, type InsertQuizQuestion,
+  type QuizResult, type InsertQuizResult,
+  users, posts, kindnessQuotes, participations, quizzes, quizQuestions, quizResults 
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -29,6 +38,16 @@ export interface IStorage {
   getUserParticipations(userId: string): Promise<Participation[]>;
   joinEvent(userId: string, postId: string): Promise<Participation>;
   hasUserJoined(userId: string, postId: string): Promise<boolean>;
+  
+  // Quizzes
+  getQuizzes(): Promise<Quiz[]>;
+  getQuiz(id: string): Promise<Quiz | undefined>;
+  getQuizQuestions(quizId: string): Promise<QuizQuestion[]>;
+  createQuiz(quiz: InsertQuiz): Promise<Quiz>;
+  createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion>;
+  submitQuizResult(result: InsertQuizResult): Promise<QuizResult>;
+  getUserQuizResults(userId: string): Promise<QuizResult[]>;
+  hasUserTakenQuiz(userId: string, quizId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -259,6 +278,67 @@ export class DatabaseStorage implements IStorage {
     
     return !!existing;
   }
+
+  // Quiz methods
+  async getQuizzes(): Promise<Quiz[]> {
+    const result = await db.select().from(quizzes);
+    return result;
+  }
+
+  async getQuiz(id: string): Promise<Quiz | undefined> {
+    const [quiz] = await db.select().from(quizzes).where(eq(quizzes.id, id));
+    return quiz || undefined;
+  }
+
+  async getQuizQuestions(quizId: string): Promise<QuizQuestion[]> {
+    const result = await db
+      .select()
+      .from(quizQuestions)
+      .where(eq(quizQuestions.quizId, quizId))
+      .orderBy(quizQuestions.questionNumber);
+    return result;
+  }
+
+  async createQuiz(quiz: InsertQuiz): Promise<Quiz> {
+    const [newQuiz] = await db.insert(quizzes).values(quiz).returning();
+    return newQuiz;
+  }
+
+  async createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion> {
+    const [newQuestion] = await db.insert(quizQuestions).values(question).returning();
+    return newQuestion;
+  }
+
+  async submitQuizResult(result: InsertQuizResult): Promise<QuizResult> {
+    const [newResult] = await db.insert(quizResults).values(result).returning();
+    
+    // Award points to user
+    await this.updateUserPoints(result.userId, result.pointsEarned);
+    
+    return newResult;
+  }
+
+  async getUserQuizResults(userId: string): Promise<QuizResult[]> {
+    const result = await db
+      .select()
+      .from(quizResults)
+      .where(eq(quizResults.userId, userId))
+      .orderBy(desc(quizResults.completedAt));
+    return result;
+  }
+
+  async hasUserTakenQuiz(userId: string, quizId: string): Promise<boolean> {
+    const [existing] = await db
+      .select()
+      .from(quizResults)
+      .where(and(
+        eq(quizResults.userId, userId),
+        eq(quizResults.quizId, quizId)
+      ))
+      .limit(1);
+    
+    return !!existing;
+  }
 }
 
 // Keep MemStorage for reference but use DatabaseStorage as default
@@ -442,6 +522,39 @@ export class MemStorage implements IStorage {
   async hasUserJoined(userId: string, postId: string): Promise<boolean> {
     // MemStorage stub - always return false
     return false;
+  }
+
+  // Quiz methods (MemStorage implementations)
+  async getQuizzes(): Promise<Quiz[]> {
+    return []; // MemStorage doesn't store quizzes
+  }
+
+  async getQuiz(id: string): Promise<Quiz | undefined> {
+    return undefined; // MemStorage doesn't store quizzes
+  }
+
+  async getQuizQuestions(quizId: string): Promise<QuizQuestion[]> {
+    return []; // MemStorage doesn't store quiz questions
+  }
+
+  async createQuiz(quiz: InsertQuiz): Promise<Quiz> {
+    throw new Error("MemStorage doesn't support quiz creation");
+  }
+
+  async createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion> {
+    throw new Error("MemStorage doesn't support quiz question creation");
+  }
+
+  async submitQuizResult(result: InsertQuizResult): Promise<QuizResult> {
+    throw new Error("MemStorage doesn't support quiz results");
+  }
+
+  async getUserQuizResults(userId: string): Promise<QuizResult[]> {
+    return []; // MemStorage doesn't store quiz results
+  }
+
+  async hasUserTakenQuiz(userId: string, quizId: string): Promise<boolean> {
+    return false; // MemStorage doesn't track quiz completion
   }
 }
 

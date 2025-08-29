@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""
+Community Service Match Quiz
+20 questions to find out what type of community service fits you best!
+"""
+
+def display_question(question_num, question_text, options):
+    """Display a question and its options"""
+    print(f"\n{'='*60}")
+    print(f"Question {question_num}: {question_text}")
+    print('='*60)
+    
+    for i, (option_text, service_type) in enumerate(options, 1):
+        print(f"{i}. {option_text}")
+
+def get_user_choice(num_options):
+    """Get and validate user input"""
+    while True:
+        try:
+            choice = int(input(f"\nEnter your choice (1-{num_options}): "))
+            if 1 <= choice <= num_options:
+                return choice - 1
+            else:
+                print(f"Please enter a number between 1 and {num_options}")
+        except ValueError:
+            print("Please enter a valid number")
+
+def calculate_final_result(scores):
+    """Find the service type with the highest score"""
+    max_score = max(scores.values())
+    winners = [stype for stype, score in scores.items() if score == max_score]
+    return winners
+
+def main():
+    """Main quiz function"""
+    
+    # Service type descriptions
+    service_descriptions = {
+        "Animal Rescue": "You love animals and want to protect and care for them! 🐾",
+        "Environment": "You want to save the planet and make the Earth greener! 🌍",
+        "Helping People": "You have a heart for people in need and want to make lives better! 🤝",
+        "Community Building": "You love bringing people together and making your community stronger! 🏘️"
+    }
+    
+    # 20 questions - each answer linked to one service type
+    questions = [
+        {
+            "text": "You find a baby bird on the ground. What do you do?",
+            "options": [
+                ("Call a wildlife rescue center", "Animal Rescue"),
+                ("Move it to safety carefully", "Animal Rescue"),
+                ("Tell a park ranger", "Environment"),
+                ("Leave it be, nature will handle it", "Environment")
+            ]
+        },
+        {
+            "text": "A park near you is full of trash. What do you suggest?",
+            "options": [
+                ("Organize a cleanup day", "Environment"),
+                ("Ask friends to help plant trees too", "Environment"),
+                ("Make posters to educate people", "Community Building"),
+                ("Talk to city leaders about better bins", "Community Building")
+            ]
+        },
+        {
+            "text": "Your class wants to do a charity project. You pick:",
+            "options": [
+                ("Raise money for a homeless shelter", "Helping People"),
+                ("Collect food for an animal shelter", "Animal Rescue"),
+                ("Plant a school garden", "Environment"),
+                ("Host a school festival to bring people together", "Community Building")
+            ]
+        },
+        {
+            "text": "A stray dog follows you home. You:",
+            "options": [
+                ("Give it food and water", "Animal Rescue"),
+                ("Post online to find its owner", "Community Building"),
+                ("Take it to the vet or shelter", "Animal Rescue"),
+                ("Make posters to put around town", "Community Building")
+            ]
+        },
+        {
+            "text": "Your teacher asks for a kindness project idea. You say:",
+            "options": [
+                ("Visit a nursing home to cheer people up", "Helping People"),
+                ("Start a recycling club", "Environment"),
+                ("Organize a food drive", "Helping People"),
+                ("Plan a block party", "Community Building")
+            ]
+        },
+        {
+            "text": "On weekends, you prefer to:",
+            "options": [
+                ("Walk shelter dogs", "Animal Rescue"),
+                ("Help clean up a beach", "Environment"),
+                ("Serve at a soup kitchen", "Helping People"),
+                ("Help with a school play", "Community Building")
+            ]
+        },
+        {
+            "text": "Your friend is feeling lonely. You:",
+            "options": [
+                ("Take them to volunteer together", "Community Building"),
+                ("Plan a fun picnic in the park", "Environment"),
+                ("Bring them cookies and talk", "Helping People"),
+                ("Show them cute animal videos", "Animal Rescue")
+            ]
+        },
+        {
+            "text": "You want to help your neighborhood. You choose:",
+            "options": [
+                ("A pet adoption day", "Animal Rescue"),
+                ("A park cleanup", "Environment"),
+                ("A fundraiser for families in need", "Helping People"),
+                ("A block party for neighbors", "Community Building")
+            ]
+        },
+        {
+            "text": "You’re making a poster for kindness. The theme is:",
+            "options": [
+                ("Save the Earth", "Environment"),
+                ("Adopt, Don’t Shop", "Animal Rescue"),
+                ("Help the Homeless", "Helping People"),
+                ("Love Your Neighbors", "Community Building")
+            ]
+        },
+        {
+            "text": "You have $100 to donate. You give it to:",
+            "options": [
+                ("An animal shelter", "Animal Rescue"),
+                ("An environmental group", "Environment"),
+                ("A homeless shelter", "Helping People"),
+                ("A local community center", "Community Building")
+            ]
+        },
+        {
+            "text": "You want to spend summer volunteering. You pick:",
+            "options": [
+                ("Wildlife sanctuary", "Animal Rescue"),
+                ("National park cleanup", "Environment"),
+                ("Food bank", "Helping People"),
+                ("Library reading club", "Community Building")
+            ]
+        },
+        {
+            "text": "You hear about a fundraiser. You offer to:",
+            "options": [
+                ("Bake cookies for a bake sale", "Helping People"),
+                ("Make posters and flyers", "Community Building"),
+                ("Do a recycling drive", "Environment"),
+                ("Bring pets to cheer people up", "Animal Rescue")
+            ]
+        },
+        {
+            "text": "You want to start a club. It would focus on:",
+            "options": [
+                ("Helping the environment", "Environment"),
+                ("Caring for animals", "Animal Rescue"),
+                ("Helping people in need", "Helping People"),
+                ("Bringing people together", "Community Building")
+            ]
+        },
+        {
+            "text": "For a school project, you choose to study:",
+            "options": [
+                ("Endangered species", "Animal Rescue"),
+                ("Global warming", "Environment"),
+                ("Homelessness", "Helping People"),
+                ("Diversity in your town", "Community Building")
+            ]
+        },
+        {
+            "text": "You find a wallet with money. You:",
+            "options": [
+                ("Find the owner right away", "Helping People"),
+                ("Take it to the police", "Community Building"),
+                ("Ask neighbors if they know whose it is", "Community Building"),
+                ("Donate the reward to charity", "Helping People")
+            ]
+        },
+        {
+            "text": "You want to make your city better. You start with:",
+            "options": [
+                ("More animal shelters", "Animal Rescue"),
+                ("More parks and trees", "Environment"),
+                ("More help for the homeless", "Helping People"),
+                ("More festivals and events", "Community Building")
+            ]
+        },
+        {
+            "text": "You love activities that are:",
+            "options": [
+                ("With animals", "Animal Rescue"),
+                ("Outdoors", "Environment"),
+                ("Helping people directly", "Helping People"),
+                ("Organizing and planning", "Community Building")
+            ]
+        },
+        {
+            "text": "You want to be known as:",
+            "options": [
+                ("Animal protector", "Animal Rescue"),
+                ("Planet saver", "Environment"),
+                ("People helper", "Helping People"),
+                ("Community leader", "Community Building")
+            ]
+        },
+        {
+            "text": "The best way to celebrate kindness day is:",
+            "options": [
+                ("Adopt-a-pet fair", "Animal Rescue"),
+                ("Plant-a-tree day", "Environment"),
+                ("Food drive for families", "Helping People"),
+                ("Neighborhood picnic", "Community Building")
+            ]
+        },
+        {
+            "text": "You see a lonely kid at recess. You:",
+            "options": [
+                ("Ask them to join your game", "Community Building"),
+                ("Give them a snack", "Helping People"),
+                ("Tell them about a park cleanup project", "Environment"),
+                ("Show them pictures of your pet", "Animal Rescue")
+            ]
+        }
+    ]
+    
+    # Track scores for each service type
+    scores = {stype: 0 for stype in service_descriptions}
+    
+    print("🌟" * 20)
+    print("  WELCOME TO THE COMMUNITY SERVICE MATCH QUIZ!")
+    print("🌟" * 20)
+    print("\nAnswer 20 questions to find your best community service fit!")
+    
+    # Ask each question
+    for i, question in enumerate(questions, 1):
+        display_question(i, question["text"], question["options"])
+        choice_index = get_user_choice(len(question["options"]))
+        chosen_type = question["options"][choice_index][1]
+        scores[chosen_type] += 1
+        print(f"You got a point for {chosen_type}!")
+    
+    # Show results
+    print("\n" + "🎯" * 25)
+    print("           FINAL RESULTS")
+    print("🎯" * 25)
+    
+    winners = calculate_final_result(scores)
+    if len(winners) == 1:
+        result = winners[0]
+        print(f"\nYour best community service fit is: {result}!")
+        print(service_descriptions[result])
+        print(f"If you post and join a community service that is {result} related, you can earn 300 points!")
+    else:
+        print(f"\nYou are a mix of: {', '.join(winners)}!")
+        print("You care about many causes—what a hero!")
+        print(f"If you post and join a community service that is {', '.join(winners)} related, you can earn 300 points!")
+    
+    print("\nThanks for taking the Community Service Match Quiz! 💝")
+
+if __name__ == "__main__":
+    main()
+
+
+

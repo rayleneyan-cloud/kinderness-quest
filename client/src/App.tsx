@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import CreatePost from "@/pages/create-post";
 import Opportunities from "@/pages/opportunities";
+import { QuizPage } from "@/pages/quiz";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/create" component={CreatePost} />
       <Route path="/opportunities" component={Opportunities} />
+      <Route path="/quiz/:id" component={QuizPage} />
       <Route component={NotFound} />
     </Switch>
   );

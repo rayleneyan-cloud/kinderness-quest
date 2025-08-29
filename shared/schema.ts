@@ -52,6 +52,37 @@ export const participations = pgTable("participations", {
   status: text("status").notNull().default("joined"), // joined, completed, cancelled
 });
 
+export const quizzes = pgTable("quizzes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  pointsAwarded: integer("points_awarded").notNull(),
+  serviceTypes: jsonb("service_types").notNull(), // Array of possible service type outcomes
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const quizQuestions = pgTable("quiz_questions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  quizId: varchar("quiz_id").notNull().references(() => quizzes.id),
+  questionNumber: integer("question_number").notNull(),
+  questionText: text("question_text").notNull(),
+  options: jsonb("options").notNull(), // Array of {text: string, serviceType: string}
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const quizResults = pgTable("quiz_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  quizId: varchar("quiz_id").notNull().references(() => quizzes.id),
+  answers: jsonb("answers").notNull(), // Array of selected option indices
+  scores: jsonb("scores").notNull(), // Object with service type scores
+  result: text("result").notNull(), // Winning service type(s)
+  pointsEarned: integer("points_earned").notNull(),
+  completedAt: timestamp("completed_at").defaultNow(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -105,6 +136,21 @@ export const insertParticipationSchema = createInsertSchema(participations).omit
   pointsEarned: true,
 });
 
+export const insertQuizSchema = createInsertSchema(quizzes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertQuizQuestionSchema = createInsertSchema(quizQuestions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertQuizResultSchema = createInsertSchema(quizResults).omit({
+  id: true,
+  completedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -114,3 +160,9 @@ export type KindnessQuote = typeof kindnessQuotes.$inferSelect;
 export type InsertKindnessQuote = z.infer<typeof insertQuoteSchema>;
 export type Participation = typeof participations.$inferSelect;
 export type InsertParticipation = z.infer<typeof insertParticipationSchema>;
+export type Quiz = typeof quizzes.$inferSelect;
+export type InsertQuiz = z.infer<typeof insertQuizSchema>;
+export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type InsertQuizQuestion = z.infer<typeof insertQuizQuestionSchema>;
+export type QuizResult = typeof quizResults.$inferSelect;
+export type InsertQuizResult = z.infer<typeof insertQuizResultSchema>;

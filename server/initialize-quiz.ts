@@ -1,0 +1,224 @@
+import { storage } from "./storage";
+
+export async function initializeCommunityServiceMatchQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "Community Service Match");
+    
+    if (existingQuiz) {
+      console.log("Community Service Match Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "Community Service Match",
+      description: "20 questions to find out what type of community service fits you best!",
+      icon: "Heart",
+      totalQuestions: 20,
+      pointsAwarded: 100,
+      serviceTypes: ["Animal Rescue", "Environment", "Helping People", "Community Building"],
+    });
+
+    console.log("Created Community Service Match Quiz:", quiz.id);
+
+    // Create questions
+    const questions = [
+      {
+        text: "You find a baby bird on the ground. What do you do?",
+        options: [
+          { text: "Call a wildlife rescue center", serviceType: "Animal Rescue" },
+          { text: "Move it to safety carefully", serviceType: "Animal Rescue" },
+          { text: "Tell a park ranger", serviceType: "Environment" },
+          { text: "Leave it be, nature will handle it", serviceType: "Environment" }
+        ]
+      },
+      {
+        text: "A park near you is full of trash. What do you suggest?",
+        options: [
+          { text: "Organize a cleanup day", serviceType: "Environment" },
+          { text: "Ask friends to help plant trees too", serviceType: "Environment" },
+          { text: "Make posters to educate people", serviceType: "Community Building" },
+          { text: "Talk to city leaders about better bins", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "Your class wants to do a charity project. You pick:",
+        options: [
+          { text: "Raise money for a homeless shelter", serviceType: "Helping People" },
+          { text: "Collect food for an animal shelter", serviceType: "Animal Rescue" },
+          { text: "Plant a school garden", serviceType: "Environment" },
+          { text: "Host a school festival to bring people together", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "A stray dog follows you home. You:",
+        options: [
+          { text: "Give it food and water", serviceType: "Animal Rescue" },
+          { text: "Post online to find its owner", serviceType: "Community Building" },
+          { text: "Take it to the vet or shelter", serviceType: "Animal Rescue" },
+          { text: "Make posters to put around town", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "Your teacher asks for a kindness project idea. You say:",
+        options: [
+          { text: "Visit a nursing home to cheer people up", serviceType: "Helping People" },
+          { text: "Start a recycling club", serviceType: "Environment" },
+          { text: "Organize a food drive", serviceType: "Helping People" },
+          { text: "Plan a block party", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "On weekends, you prefer to:",
+        options: [
+          { text: "Walk shelter dogs", serviceType: "Animal Rescue" },
+          { text: "Help clean up a beach", serviceType: "Environment" },
+          { text: "Serve at a soup kitchen", serviceType: "Helping People" },
+          { text: "Help with a school play", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "Your friend is feeling lonely. You:",
+        options: [
+          { text: "Take them to volunteer together", serviceType: "Community Building" },
+          { text: "Plan a fun picnic in the park", serviceType: "Environment" },
+          { text: "Bring them cookies and talk", serviceType: "Helping People" },
+          { text: "Show them cute animal videos", serviceType: "Animal Rescue" }
+        ]
+      },
+      {
+        text: "You want to help your neighborhood. You choose:",
+        options: [
+          { text: "A pet adoption day", serviceType: "Animal Rescue" },
+          { text: "A park cleanup", serviceType: "Environment" },
+          { text: "A fundraiser for families in need", serviceType: "Helping People" },
+          { text: "A block party for neighbors", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You're making a poster for kindness. The theme is:",
+        options: [
+          { text: "Save the Earth", serviceType: "Environment" },
+          { text: "Adopt, Don't Shop", serviceType: "Animal Rescue" },
+          { text: "Help the Homeless", serviceType: "Helping People" },
+          { text: "Love Your Neighbors", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You have $100 to donate. You give it to:",
+        options: [
+          { text: "An animal shelter", serviceType: "Animal Rescue" },
+          { text: "An environmental group", serviceType: "Environment" },
+          { text: "A homeless shelter", serviceType: "Helping People" },
+          { text: "A local community center", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You want to spend summer volunteering. You pick:",
+        options: [
+          { text: "Wildlife sanctuary", serviceType: "Animal Rescue" },
+          { text: "National park cleanup", serviceType: "Environment" },
+          { text: "Food bank", serviceType: "Helping People" },
+          { text: "Library reading club", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You hear about a fundraiser. You offer to:",
+        options: [
+          { text: "Bake cookies for a bake sale", serviceType: "Helping People" },
+          { text: "Make posters and flyers", serviceType: "Community Building" },
+          { text: "Do a recycling drive", serviceType: "Environment" },
+          { text: "Bring pets to cheer people up", serviceType: "Animal Rescue" }
+        ]
+      },
+      {
+        text: "You want to start a club. It would focus on:",
+        options: [
+          { text: "Helping the environment", serviceType: "Environment" },
+          { text: "Caring for animals", serviceType: "Animal Rescue" },
+          { text: "Helping people in need", serviceType: "Helping People" },
+          { text: "Bringing people together", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "For a school project, you choose to study:",
+        options: [
+          { text: "Endangered species", serviceType: "Animal Rescue" },
+          { text: "Global warming", serviceType: "Environment" },
+          { text: "Homelessness", serviceType: "Helping People" },
+          { text: "Diversity in your town", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You find a wallet with money. You:",
+        options: [
+          { text: "Find the owner right away", serviceType: "Helping People" },
+          { text: "Take it to the police", serviceType: "Community Building" },
+          { text: "Ask neighbors if they know whose it is", serviceType: "Community Building" },
+          { text: "Donate the reward to charity", serviceType: "Helping People" }
+        ]
+      },
+      {
+        text: "You want to make your city better. You start with:",
+        options: [
+          { text: "More animal shelters", serviceType: "Animal Rescue" },
+          { text: "More parks and trees", serviceType: "Environment" },
+          { text: "More help for the homeless", serviceType: "Helping People" },
+          { text: "More festivals and events", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You love activities that are:",
+        options: [
+          { text: "With animals", serviceType: "Animal Rescue" },
+          { text: "Outdoors", serviceType: "Environment" },
+          { text: "Helping people directly", serviceType: "Helping People" },
+          { text: "Organizing and planning", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You want to be known as:",
+        options: [
+          { text: "Animal protector", serviceType: "Animal Rescue" },
+          { text: "Planet saver", serviceType: "Environment" },
+          { text: "People helper", serviceType: "Helping People" },
+          { text: "Community leader", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "The best way to celebrate kindness day is:",
+        options: [
+          { text: "Adopt-a-pet fair", serviceType: "Animal Rescue" },
+          { text: "Plant-a-tree day", serviceType: "Environment" },
+          { text: "Food drive for families", serviceType: "Helping People" },
+          { text: "Neighborhood picnic", serviceType: "Community Building" }
+        ]
+      },
+      {
+        text: "You see a lonely kid at recess. You:",
+        options: [
+          { text: "Ask them to join your game", serviceType: "Community Building" },
+          { text: "Give them a snack", serviceType: "Helping People" },
+          { text: "Tell them about a park cleanup project", serviceType: "Environment" },
+          { text: "Show them pictures of your pet", serviceType: "Animal Rescue" }
+        ]
+      }
+    ];
+
+    // Create questions in database
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: questions[i].text,
+        options: questions[i].options,
+      });
+    }
+
+    console.log(`Created ${questions.length} questions for Community Service Match Quiz`);
+  } catch (error) {
+    console.error("Error initializing Community Service Match Quiz:", error);
+  }
+}

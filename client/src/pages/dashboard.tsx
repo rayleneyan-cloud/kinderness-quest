@@ -34,6 +34,10 @@ export default function Dashboard() {
     queryKey: ["/api/leaderboard"],
   });
 
+  const { data: quizzesData } = useQuery({
+    queryKey: ["/api/quizzes"],
+  });
+
   // Query for available opportunities
   const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
     queryKey: ["/api/posts"],
@@ -62,6 +66,7 @@ export default function Dashboard() {
   const userRank = leaderboard.findIndex((user: any) => user.id === currentUser.id) + 1;
   const opportunities = (opportunitiesData as any)?.posts || [];
   const participations = (participationsData as any)?.participations || [];
+  const quizzes = (quizzesData as any)?.quizzes || [];
 
   const joinQuestMutation = useMutation({
     mutationFn: async (postId: string) => {
@@ -584,162 +589,138 @@ export default function Dashboard() {
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {[
-                        {
-                          id: "community-service",
-                          name: "Community Service Match Quiz",
-                          description: "Match community service activities with their impact",
-                          icon: "🤝",
-                          points: 20,
-                          questions: "10 Questions"
-                        },
-                        {
-                          id: "kindness-quiz",
-                          name: "20-Question Kindness Quiz",
-                          description: "Comprehensive quiz about acts of kindness",
-                          icon: "💝",
-                          points: 50,
-                          questions: "20 Questions"
-                        },
-                        {
-                          id: "animal-quiz",
-                          name: "Animal Quiz",
-                          description: "Learn about animal welfare and protection",
-                          icon: "🐾",
-                          points: 25,
-                          questions: "15 Questions"
-                        },
-                        {
-                          id: "environment-quiz",
-                          name: "Environment Quiz",
-                          description: "Test your environmental awareness",
-                          icon: "🌍",
-                          points: 30,
-                          questions: "15 Questions"
-                        },
-                        {
-                          id: "education-quiz",
-                          name: "Education Quiz",
-                          description: "Learn about educational opportunities and access",
-                          icon: "📚",
-                          points: 25,
-                          questions: "12 Questions"
-                        },
-                        {
-                          id: "health-quiz",
-                          name: "Health Quiz",
-                          description: "Understand health and wellness topics",
-                          icon: "🏥",
-                          points: 35,
-                          questions: "18 Questions"
-                        },
-                        {
-                          id: "helping-people",
-                          name: "Helping People Quiz",
-                          description: "Learn effective ways to help others",
-                          icon: "🤲",
-                          points: 30,
-                          questions: "16 Questions"
-                        }
-                      ].map((quiz) => (
-                        <div
-                          key={quiz.id}
-                          className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
-                          data-testid={`quiz-${quiz.id}`}
-                        >
-                          <div className="flex items-center mb-3">
-                            <div className="flex items-center space-x-3">
-                              <div className="text-2xl">{quiz.icon}</div>
-                              <div>
-                                <h3 className="font-semibold text-lg text-friendly-dark">
-                                  {quiz.name}
-                                </h3>
-                                <p className="text-sm text-gray-600">
-                                  {quiz.questions}
-                                </p>
+                      {quizzes.map((quiz: any) => (
+                        <Link href={`/quiz/${quiz.id}`} key={quiz.id}>
+                          <div
+                            className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                            data-testid={`quiz-${quiz.id}`}
+                          >
+                            <div className="flex items-center mb-3">
+                              <div className="flex items-center space-x-3">
+                                <div className="text-2xl">❤️</div>
+                                <div>
+                                  <h3 className="font-semibold text-lg text-friendly-dark">
+                                    {quiz.name}
+                                  </h3>
+                                  <p className="text-sm text-gray-600">
+                                    {quiz.totalQuestions} Questions
+                                  </p>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          
-                          <p className="text-gray-600 mb-4 text-sm">
-                            {quiz.description}
-                          </p>
-                          
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-2">
-                              <span className="text-achievement-gold font-bold text-sm">
-                                +{quiz.points} Points
-                              </span>
+                            
+                            <p className="text-gray-600 mb-4 text-sm">
+                              {quiz.description}
+                            </p>
+                            
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-achievement-gold font-bold text-sm">
+                                  +{quiz.pointsAwarded} Points
+                                </span>
+                              </div>
+                              <Button size="sm" className="bg-adventure-green hover:bg-adventure-green/90 text-white">
+                                Take Quiz
+                              </Button>
                             </div>
-                            <Button
-                              size="sm"
-                              className="bg-gradient-to-r from-quest-blue to-adventure-green text-white hover:shadow-md"
-                              data-testid={`start-quiz-${quiz.id}`}
-                            >
-                              Start Quiz
-                            </Button>
                           </div>
-                        </div>
+                        </Link>
                       ))}
+                      
+                      {quizzes.length === 0 && (
+                        <div className="col-span-2 text-center py-8 text-gray-500">
+                          <p>No quizzes available yet. Check back soon!</p>
+                        </div>
+                      )}
                     </div>
                   </TabsContent>
                 </Tabs>
               </CardContent>
             </Card>
-          </div>
+            </div>
+            
+            {/* Right Sidebar */}
+            <div className="lg:col-span-1 space-y-6">
+              {/* User Stats */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl text-friendly-dark">Your Impact</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">Kindness Points</span>
+                    <span className="text-2xl font-bold text-achievement-gold">
+                      {currentUser.kindnessPoints}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-600">Level</span>
+                    <span className="text-2xl font-bold text-adventure-green">
+                      {currentUser.level}
+                    </span>
+                  </div>
+                  {userRank > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-600">Leaderboard Rank</span>
+                      <span className="text-2xl font-bold text-quest-blue">
+                        #{userRank}
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
-          {/* Leaderboard */}
-          <div>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl font-bold text-friendly-dark flex items-center">
-                  <Trophy className="text-achievement-gold mr-2" />
-                  Leaderboard
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {leaderboard.length === 0 ? (
-                  <p className="text-gray-600 text-center">No heroes on the leaderboard yet!</p>
-                ) : (
+              {/* Quick Actions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl text-friendly-dark">Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <Link href="/create">
+                    <Button className="w-full bg-gradient-to-r from-quest-blue to-adventure-green text-white" data-testid="button-create-opportunity">
+                      Create New Opportunity
+                    </Button>
+                  </Link>
+                  <Link href="/opportunities">
+                    <Button variant="outline" className="w-full" data-testid="button-browse-opportunities">
+                      Browse Opportunities
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+
+              {/* Top Heroes */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-xl text-friendly-dark flex items-center">
+                    <Trophy className="mr-2 h-5 w-5 text-achievement-gold" />
+                    Top Heroes
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
                   <div className="space-y-3">
-                    {leaderboard.slice(0, 10).map((user: any, index: number) => (
-                      <div
-                        key={user.id}
-                        className={`flex items-center justify-between p-3 rounded-lg ${
-                          user.id === currentUser.id 
-                            ? "bg-quest-blue/10 border-2 border-quest-blue" 
-                            : "bg-gray-50"
-                        }`}
-                        data-testid={`leaderboard-item-${index + 1}`}
-                      >
-                        <div className="flex items-center space-x-3">
-                          <span className="font-bold text-lg">
-                            {index + 1}.
-                          </span>
-                          <div>
-                            <p className="font-semibold text-sm">
-                              {user.username}
-                              {user.id === currentUser.id && (
-                                <span className="text-quest-blue ml-1">(You)</span>
-                              )}
-                            </p>
-                            <p className="text-xs text-gray-500">Level {user.level}</p>
-                          </div>
+                    {leaderboard.slice(0, 5).map((user: any, index: number) => (
+                      <div key={user.id} className="flex items-center space-x-3" data-testid={`leaderboard-${user.id}`}>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                          index === 0 ? 'bg-yellow-500 text-white' :
+                          index === 1 ? 'bg-gray-400 text-white' :
+                          index === 2 ? 'bg-amber-600 text-white' :
+                          'bg-gray-200 text-gray-600'
+                        }`}>
+                          {index + 1}
                         </div>
-                        <span className="font-bold text-achievement-gold">
-                          {user.kindnessPoints}
-                        </span>
+                        <div className="flex-1">
+                          <p className="font-semibold text-sm">{user.name || user.username}</p>
+                          <p className="text-xs text-gray-500">{user.kindnessPoints} points</p>
+                        </div>
                       </div>
                     ))}
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
-      
-      <Footer />
-    </div>
-  );
+    );
 }

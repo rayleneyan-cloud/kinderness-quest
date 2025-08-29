@@ -1,7 +1,15 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertPostSchema, insertQuoteSchema } from "@shared/schema";
+import { 
+  insertUserSchema, 
+  insertPostSchema, 
+  insertQuoteSchema,
+  insertQuizSchema,
+  insertQuizQuestionSchema,
+  insertQuizResultSchema,
+  type User 
+} from "@shared/schema";
 import { moderateAndImprovePost, generateDailyQuote } from "./services/openai";
 import bcrypt from "bcrypt";
 
@@ -358,6 +366,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       res.status(500).json({ message: error.message || "Failed to get stats" });
+    }
+  });
+
+  // Quiz routes
+  app.get("/api/quizzes", async (req, res) => {
+    try {
+      const quizzes = await storage.getQuizzes();
+      res.json({ quizzes });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to fetch quizzes" });
+    }
+  });
+
+  app.get("/api/quizzes/:id", async (req, res) => {
+    try {
+      const quiz = await storage.getQuiz(req.params.id);
+      if (!quiz) {
+        return res.status(404).json({ message: "Quiz not found" });
+      }
+      
+      const questions = await storage.getQuizQuestions(req.params.id);
+      res.json({ quiz, questions });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to fetch quiz" });
+    }
+  });
+
+  app.post("/api/quizzes/:id/submit", async (req, res) => {
+    try {
+      const { userId, answers } = req.body;
+      
+      if (!userId || !answers || !Array.isArray(answers)) {
+        return res.status(400).json({ message: "User ID and answers are required" });
+      }
+
+      // Check if user has already taken this quiz
+      const hasAlreadyTaken = await storage.hasUserTakenQuiz(userId, req.params.id);
+      if (hasAlreadyTaken) {
+        return res.status(400).json({ message: "You have already taken this quiz" });
+      }
+
+      const quiz = await storage.getQuiz(req.params.id);
+      if (!quiz) {
+        return res.status(404).json({ message: "Quiz not found" });
+      }
+
+      const questions = await storage.getQuizQuestions(req.params.id);
+      
+      // Calculate scores
+      const scores: Record<string, number> = {};
+      const serviceTypes = quiz.serviceTypes as string[];
+      serviceTypes.forEach((type: string) => {
+        scores[type] = 0;
+      });
+
+      answers.forEach((answerIndex: number, questionIndex: number) => {
+        const question = questions[questionIndex];
+        if (question && Array.isArray(question.options) && question.options[answerIndex]) {
+          const selectedOption = question.options[answerIndex] as { text: string; serviceType: string };
+          scores[selectedOption.serviceType] = (scores[selectedOption.serviceType] || 0) + 1;
+        }
+      });
+
+      // Find winner(s)
+      const maxScore = Math.max(...Object.values(scores));
+      const winners = Object.keys(scores).filter(type => scores[type] === maxScore);
+      const result = winners.length === 1 ? winners[0] : winners.join(", ");
+
+      // Submit result
+      const quizResult = await storage.submitQuizResult({
+        userId,
+        quizId: req.params.id,
+        answers,
+        scores,
+        result,
+        pointsEarned: quiz.pointsAwarded,
+      });
+
+      res.json({ 
+        result: quizResult,
+        message: `Congratulations! You earned ${quiz.pointsAwarded} kindness points!`
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to submit quiz" });
+    }
+  });
+
+  app.get("/api/users/:userId/quiz-results", async (req, res) => {
+    try {
+      const results = await storage.getUserQuizResults(req.params.userId);
+      res.json({ results });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Failed to fetch quiz results" });
     }
   });
 
