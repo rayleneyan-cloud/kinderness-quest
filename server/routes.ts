@@ -397,14 +397,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId, answers } = req.body;
       
-      if (!userId || !answers || !Array.isArray(answers)) {
-        return res.status(400).json({ message: "User ID and answers are required" });
+      if (!answers || !Array.isArray(answers)) {
+        return res.status(400).json({ message: "Answers are required" });
       }
 
-      // Check if user has already taken this quiz
-      const hasAlreadyTaken = await storage.hasUserTakenQuiz(userId, req.params.id);
-      if (hasAlreadyTaken) {
-        return res.status(400).json({ message: "You have already taken this quiz" });
+      // Check if user has already taken this quiz (only if user is logged in)
+      if (userId) {
+        const hasAlreadyTaken = await storage.hasUserTakenQuiz(userId, req.params.id);
+        if (hasAlreadyTaken) {
+          return res.status(400).json({ message: "You have already taken this quiz" });
+        }
       }
 
       const quiz = await storage.getQuiz(req.params.id);
@@ -466,19 +468,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         result = winners.length === 1 ? winners[0] : winners.join(", ");
       }
 
-      // Submit result
-      const quizResult = await storage.submitQuizResult({
-        userId,
-        quizId: req.params.id,
-        answers,
-        scores,
-        result,
-        pointsEarned,
-      });
+      // Submit result (only if user is logged in)
+      let quizResult = null;
+      if (userId) {
+        quizResult = await storage.submitQuizResult({
+          userId,
+          quizId: req.params.id,
+          answers,
+          scores,
+          result,
+          pointsEarned,
+        });
+      }
+
+      const message = userId 
+        ? `Congratulations! You earned ${pointsEarned} kindness points!`
+        : `Congratulations! Your result: ${result}. Sign up to earn kindness points!`;
 
       res.json({ 
-        result: quizResult,
-        message: `Congratulations! You earned ${pointsEarned} kindness points!`
+        result: quizResult || { result, scores },
+        message
       });
     } catch (error: any) {
       res.status(500).json({ message: error.message || "Failed to submit quiz" });

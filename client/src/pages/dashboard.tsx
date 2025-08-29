@@ -19,11 +19,12 @@ export default function Dashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (!currentUser) {
-      setLocation("/");
-    }
-  }, [currentUser, setLocation]);
+  // Allow access to dashboard even without authentication
+  // useEffect(() => {
+  //   if (!currentUser) {
+  //     setLocation("/");
+  //   }
+  // }, [currentUser, setLocation]);
 
   const { data: userPostsData } = useQuery({
     queryKey: ["/api/posts/user", currentUser?.id],

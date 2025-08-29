@@ -37,7 +37,7 @@ export function QuizPage() {
   const [isCompleted, setIsCompleted] = useState(false);
   const [result, setResult] = useState<any>(null);
 
-  // Get current user from localStorage
+  // Get current user from localStorage (optional for quiz)
   const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
 
   const { data: quizData, isLoading: quizLoading } = useQuery({
@@ -53,7 +53,7 @@ export function QuizPage() {
   const submitQuizMutation = useMutation({
     mutationFn: async (answers: number[]) => {
       return await apiRequest(`/api/quizzes/${id}/submit`, "POST", {
-        userId: currentUser?.id,
+        userId: currentUser?.id || null, // Allow null userId for unauthenticated users
         answers,
       });
     },
@@ -106,28 +106,8 @@ export function QuizPage() {
   const quiz: Quiz = (quizData as any).quiz;
   const questions: QuizQuestion[] = (quizData as any).questions;
 
-  // Check if user has already taken this quiz
-  const hasAlreadyTaken = (userResults as any)?.results?.some((r: any) => r.quizId === id);
-
-  if (!currentUser) {
-    return (
-      <div className="container mx-auto p-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Authentication Required</CardTitle>
-            <CardDescription>
-              You need to be logged in to take quizzes.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={() => setLocation("/dashboard")} data-testid="button-login">
-              Go to Login
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  // Check if user has already taken this quiz (only if logged in)
+  const hasAlreadyTaken = currentUser && (userResults as any)?.results?.some((r: any) => r.quizId === id);
 
   if (hasAlreadyTaken && !isCompleted) {
     const userResult = (userResults as any).results.find((r: any) => r.quizId === id);
@@ -300,6 +280,60 @@ export function QuizPage() {
             </Button>
           )}
         </div>
+
+        {/* Quiz Results Modal/Section */}
+        {isCompleted && result && (
+          <Card className="mt-6 border-green-200 bg-green-50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-green-800">
+                <Trophy className="w-6 h-6" />
+                Quiz Complete!
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-green-800 mb-2">
+                  Your Result: {result.result}
+                </h3>
+                {result.scores && quiz.name === "How Kind You Are Quiz" && (
+                  <p className="text-lg text-green-700">
+                    You scored {result.scores["Kindness Points"]} kindness points!
+                  </p>
+                )}
+                {!currentUser && (
+                  <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p className="text-blue-800 font-medium">
+                      Sign up to save your results and earn kindness points!
+                    </p>
+                    <Button 
+                      className="mt-2" 
+                      onClick={() => setLocation("/dashboard")}
+                    >
+                      Create Account
+                    </Button>
+                  </div>
+                )}
+              </div>
+              
+              <div className="text-center space-y-3">
+                <Button onClick={() => setLocation("/dashboard")} className="mr-2">
+                  Back to Dashboard
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => {
+                    setCurrentQuestion(0);
+                    setAnswers([]);
+                    setIsCompleted(false);
+                    setResult(null);
+                  }}
+                >
+                  Take Another Quiz
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
