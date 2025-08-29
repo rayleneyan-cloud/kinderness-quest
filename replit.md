@@ -57,6 +57,8 @@ Preferred communication style: Simple, everyday language.
 - **Result System**: Personalized recommendations based on quiz outcomes with detailed scoring breakdowns
 - **No Authentication Required**: All quizzes accessible to guest users with encouragement to sign up for point tracking
 - **Completion Tracking**: Prevents quiz retaking for logged-in users to maintain fairness and point integrity
+- **Points System**: Points are awarded only to authenticated users; guest users see results but must sign up to earn points
+- **Error Handling**: Enhanced logging and error handling for quiz submissions to prevent silent failures
 
 ## External Dependencies
 

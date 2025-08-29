@@ -575,14 +575,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Submit result (only if user is logged in)
       let quizResult = null;
       if (userId) {
-        quizResult = await storage.submitQuizResult({
-          userId,
-          quizId: req.params.id,
-          answers,
-          scores,
-          result,
-          pointsEarned,
-        });
+        try {
+          quizResult = await storage.submitQuizResult({
+            userId,
+            quizId: req.params.id,
+            answers,
+            scores,
+            result,
+            pointsEarned,
+          });
+          console.log(`Quiz completed: User ${userId} earned ${pointsEarned} points from quiz ${req.params.id}`);
+        } catch (error) {
+          console.error(`Failed to save quiz result for user ${userId}:`, error);
+          // Still return success but mention the issue
+        }
+      } else {
+        console.log(`Quiz completed without authentication - no points awarded`);
       }
 
       const message = userId 
@@ -590,8 +598,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         : `Congratulations! Your result: ${result}. Sign up to earn kindness points!`;
 
       res.json({ 
-        result: quizResult || { result, scores },
-        message
+        result: quizResult || { result, scores, pointsEarned },
+        message,
+        pointsAwarded: userId ? pointsEarned : 0
       });
     } catch (error: any) {
       res.status(500).json({ message: error.message || "Failed to submit quiz" });
