@@ -52,10 +52,11 @@ export function QuizPage() {
 
   const submitQuizMutation = useMutation({
     mutationFn: async (answers: number[]) => {
-      return await apiRequest(`/api/quizzes/${id}/submit`, "POST", {
+      const response = await apiRequest("POST", `/api/quizzes/${id}/submit`, {
         userId: currentUser?.id || null, // Allow null userId for unauthenticated users
         answers,
       });
+      return await response.json();
     },
     onSuccess: (data: any) => {
       setResult(data.result);
