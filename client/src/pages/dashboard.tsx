@@ -282,10 +282,11 @@ export default function Dashboard() {
             <Card>
               <CardContent className="p-0">
                 <Tabs defaultValue="my-posts" className="w-full">
-                  <TabsList className="grid w-full grid-cols-3 p-1 m-4 mb-0 bg-gray-100">
+                  <TabsList className="grid w-full grid-cols-4 p-1 m-4 mb-0 bg-gray-100">
                     <TabsTrigger value="my-posts" data-testid="tab-my-posts">My Posts</TabsTrigger>
                     <TabsTrigger value="opportunities" data-testid="tab-opportunities">Available Opportunities</TabsTrigger>
                     <TabsTrigger value="joined-quests" data-testid="tab-joined-quests">Joined Quests</TabsTrigger>
+                    <TabsTrigger value="quizzes" data-testid="tab-quizzes">Quizzes</TabsTrigger>
                   </TabsList>
                   
                   {/* My Posts Tab */}
@@ -569,6 +570,134 @@ export default function Dashboard() {
                         ))}
                       </div>
                     )}
+                  </TabsContent>
+
+                  {/* Quizzes Tab */}
+                  <TabsContent value="quizzes" className="p-6 pt-4">
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="text-2xl font-bold text-friendly-dark">
+                        Knowledge Quizzes
+                      </h2>
+                      <div className="text-sm text-gray-600">
+                        Test your knowledge and earn bonus points!
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {[
+                        {
+                          id: "community-service",
+                          name: "Community Service Match Quiz",
+                          description: "Match community service activities with their impact",
+                          icon: "🤝",
+                          difficulty: "Easy",
+                          points: 20,
+                          questions: "10 Questions"
+                        },
+                        {
+                          id: "kindness-quiz",
+                          name: "20-Question Kindness Quiz",
+                          description: "Comprehensive quiz about acts of kindness",
+                          icon: "💝",
+                          difficulty: "Medium",
+                          points: 50,
+                          questions: "20 Questions"
+                        },
+                        {
+                          id: "animal-quiz",
+                          name: "Animal Quiz",
+                          description: "Learn about animal welfare and protection",
+                          icon: "🐾",
+                          difficulty: "Easy",
+                          points: 25,
+                          questions: "15 Questions"
+                        },
+                        {
+                          id: "environment-quiz",
+                          name: "Environment Quiz",
+                          description: "Test your environmental awareness",
+                          icon: "🌍",
+                          difficulty: "Medium",
+                          points: 30,
+                          questions: "15 Questions"
+                        },
+                        {
+                          id: "education-quiz",
+                          name: "Education Quiz",
+                          description: "Learn about educational opportunities and access",
+                          icon: "📚",
+                          difficulty: "Easy",
+                          points: 25,
+                          questions: "12 Questions"
+                        },
+                        {
+                          id: "health-quiz",
+                          name: "Health Quiz",
+                          description: "Understand health and wellness topics",
+                          icon: "🏥",
+                          difficulty: "Medium",
+                          points: 35,
+                          questions: "18 Questions"
+                        },
+                        {
+                          id: "helping-people",
+                          name: "Helping People Quiz",
+                          description: "Learn effective ways to help others",
+                          icon: "🤲",
+                          difficulty: "Easy",
+                          points: 30,
+                          questions: "16 Questions"
+                        }
+                      ].map((quiz) => (
+                        <div
+                          key={quiz.id}
+                          className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                          data-testid={`quiz-${quiz.id}`}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center space-x-3">
+                              <div className="text-2xl">{quiz.icon}</div>
+                              <div>
+                                <h3 className="font-semibold text-lg text-friendly-dark">
+                                  {quiz.name}
+                                </h3>
+                                <p className="text-sm text-gray-600">
+                                  {quiz.questions}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <Badge className={`${
+                                quiz.difficulty === "Easy" 
+                                  ? "bg-adventure-green" 
+                                  : "bg-sunshine-orange"
+                              } text-white`}>
+                                {quiz.difficulty}
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <p className="text-gray-600 mb-4 text-sm">
+                            {quiz.description}
+                          </p>
+                          
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2">
+                              <span className="text-achievement-gold font-bold text-sm">
+                                +{quiz.points} Points
+                              </span>
+                            </div>
+                            <Button
+                              size="sm"
+                              className="bg-gradient-to-r from-quest-blue to-adventure-green text-white hover:shadow-md"
+                              data-testid={`start-quiz-${quiz.id}`}
+                            >
+                              Start Quiz
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </TabsContent>
                 </Tabs>
               </CardContent>
