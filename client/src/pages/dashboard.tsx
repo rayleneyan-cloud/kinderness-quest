@@ -590,7 +590,6 @@ export default function Dashboard() {
                           name: "Community Service Match Quiz",
                           description: "Match community service activities with their impact",
                           icon: "🤝",
-                          difficulty: "Easy",
                           points: 20,
                           questions: "10 Questions"
                         },
@@ -599,7 +598,6 @@ export default function Dashboard() {
                           name: "20-Question Kindness Quiz",
                           description: "Comprehensive quiz about acts of kindness",
                           icon: "💝",
-                          difficulty: "Medium",
                           points: 50,
                           questions: "20 Questions"
                         },
@@ -608,7 +606,6 @@ export default function Dashboard() {
                           name: "Animal Quiz",
                           description: "Learn about animal welfare and protection",
                           icon: "🐾",
-                          difficulty: "Easy",
                           points: 25,
                           questions: "15 Questions"
                         },
@@ -617,7 +614,6 @@ export default function Dashboard() {
                           name: "Environment Quiz",
                           description: "Test your environmental awareness",
                           icon: "🌍",
-                          difficulty: "Medium",
                           points: 30,
                           questions: "15 Questions"
                         },
@@ -626,7 +622,6 @@ export default function Dashboard() {
                           name: "Education Quiz",
                           description: "Learn about educational opportunities and access",
                           icon: "📚",
-                          difficulty: "Easy",
                           points: 25,
                           questions: "12 Questions"
                         },
@@ -635,7 +630,6 @@ export default function Dashboard() {
                           name: "Health Quiz",
                           description: "Understand health and wellness topics",
                           icon: "🏥",
-                          difficulty: "Medium",
                           points: 35,
                           questions: "18 Questions"
                         },
@@ -644,7 +638,6 @@ export default function Dashboard() {
                           name: "Helping People Quiz",
                           description: "Learn effective ways to help others",
                           icon: "🤲",
-                          difficulty: "Easy",
                           points: 30,
                           questions: "16 Questions"
                         }
@@ -654,7 +647,7 @@ export default function Dashboard() {
                           className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
                           data-testid={`quiz-${quiz.id}`}
                         >
-                          <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center mb-3">
                             <div className="flex items-center space-x-3">
                               <div className="text-2xl">{quiz.icon}</div>
                               <div>
@@ -665,15 +658,6 @@ export default function Dashboard() {
                                   {quiz.questions}
                                 </p>
                               </div>
-                            </div>
-                            <div className="text-right">
-                              <Badge className={`${
-                                quiz.difficulty === "Easy" 
-                                  ? "bg-adventure-green" 
-                                  : "bg-sunshine-orange"
-                              } text-white`}>
-                                {quiz.difficulty}
-                              </Badge>
                             </div>
                           </div>
                           
