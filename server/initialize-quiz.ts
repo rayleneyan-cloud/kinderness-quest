@@ -222,3 +222,151 @@ export async function initializeCommunityServiceMatchQuiz() {
     console.error("Error initializing Community Service Match Quiz:", error);
   }
 }
+
+export async function initializeKindnessQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "How Kind You Are Quiz");
+    
+    if (existingQuiz) {
+      console.log("Kindness Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "How Kind You Are Quiz",
+      description: "20 questions to discover your kindness level and earn kindness points!",
+      icon: "Heart",
+      totalQuestions: 20,
+      pointsAwarded: 75,
+      serviceTypes: ["Extremely Kind", "Very Kind", "Kind", "Getting There"],
+    });
+
+    console.log("Created Kindness Quiz:", quiz.id);
+
+    // Create the 10 base questions (will be repeated to make 20)
+    const baseQuestions = [
+      {
+        text: "Your friend drops their books in the hallway. What do you do?",
+        options: [
+          { text: "Help pick them up", points: 10 },
+          { text: "Tell a teacher", points: 5 },
+          { text: "Keep walking", points: 0 },
+          { text: "Laugh about it", points: 1 }
+        ]
+      },
+      {
+        text: "Someone new sits alone at lunch. You:",
+        options: [
+          { text: "Invite them to sit with you", points: 10 },
+          { text: "Smile at them", points: 5 },
+          { text: "Do nothing", points: 0 },
+          { text: "Tell someone else to invite them", points: 3 }
+        ]
+      },
+      {
+        text: "A classmate is struggling in math. You:",
+        options: [
+          { text: "Offer to help them after school", points: 10 },
+          { text: "Give them a few hints", points: 6 },
+          { text: "Let the teacher handle it", points: 3 },
+          { text: "Ignore it", points: 0 }
+        ]
+      },
+      {
+        text: "There's litter on the playground. You:",
+        options: [
+          { text: "Pick it up", points: 10 },
+          { text: "Tell a teacher", points: 5 },
+          { text: "Leave it", points: 0 },
+          { text: "Point it out to friends", points: 2 }
+        ]
+      },
+      {
+        text: "Someone drops their lunch money. You:",
+        options: [
+          { text: "Return it to them", points: 10 },
+          { text: "Give it to the office", points: 5 },
+          { text: "Keep it", points: 0 },
+          { text: "Tell someone else to return it", points: 3 }
+        ]
+      },
+      {
+        text: "Your teacher looks stressed. You:",
+        options: [
+          { text: "Say something kind", points: 10 },
+          { text: "Help pass out papers", points: 5 },
+          { text: "Stay quiet", points: 2 },
+          { text: "Complain about homework", points: 0 }
+        ]
+      },
+      {
+        text: "You see a lonely neighbor kid. You:",
+        options: [
+          { text: "Invite them to play", points: 10 },
+          { text: "Say hi", points: 5 },
+          { text: "Do nothing", points: 0 },
+          { text: "Laugh with friends", points: 1 }
+        ]
+      },
+      {
+        text: "A friend shares a big worry with you. You:",
+        options: [
+          { text: "Listen carefully", points: 10 },
+          { text: "Say it'll be okay", points: 6 },
+          { text: "Tell them to ignore it", points: 2 },
+          { text: "Change the topic", points: 0 }
+        ]
+      },
+      {
+        text: "Someone makes a mistake in class. You:",
+        options: [
+          { text: "Encourage them", points: 10 },
+          { text: "Stay quiet", points: 5 },
+          { text: "Whisper about it", points: 2 },
+          { text: "Laugh out loud", points: 0 }
+        ]
+      },
+      {
+        text: "You finish a test early. You:",
+        options: [
+          { text: "Work quietly", points: 10 },
+          { text: "Wait patiently", points: 5 },
+          { text: "Tap your pencil", points: 2 },
+          { text: "Distract others", points: 0 }
+        ]
+      }
+    ];
+
+    // Create 20 questions by repeating the base 10 questions
+    const allQuestions = [];
+    for (let i = 0; i < 20; i++) {
+      const baseQuestion = baseQuestions[i % 10];
+      allQuestions.push({
+        ...baseQuestion,
+        questionNumber: i + 1
+      });
+    }
+
+    // Create questions in database
+    for (let i = 0; i < allQuestions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: allQuestions[i].text,
+        options: allQuestions[i].options,
+      });
+    }
+
+    console.log(`Created ${allQuestions.length} questions for Kindness Quiz`);
+  } catch (error) {
+    console.error("Error initializing Kindness Quiz:", error);
+  }
+}
+
+export async function initializeAllQuizzes() {
+  await initializeCommunityServiceMatchQuiz();
+  await initializeKindnessQuiz();
+}

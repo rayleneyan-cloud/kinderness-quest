@@ -29,6 +29,9 @@ Preferred communication style: Simple, everyday language.
   - Users: Authentication, kindness points, levels, parental consent tracking
   - Posts: Community service opportunities with AI moderation status
   - Quotes: Daily inspirational kindness quotes with active/inactive states
+  - Quizzes: Quiz metadata including name, description, scoring system, and points awarded
+  - Quiz Questions: Individual quiz questions with multiple choice options and scoring data
+  - Quiz Results: User completion records with scores, results, and points earned
 
 ## Authentication and Authorization
 - **Client-Side Authentication**: Simple localStorage-based user session management
@@ -41,6 +44,14 @@ Preferred communication style: Simple, everyday language.
 - **Moderation Workflow**: Three-state system (pending, approved, rejected) with automated content enhancement
 - **Safety Features**: Content filtering for inappropriate material, spam detection, and personal information removal
 - **Points System**: AI-determined point awards (25-100) based on community impact potential
+
+## Quiz System
+- **Dual Quiz Implementation**: Two fully functional quizzes with different scoring systems
+  - Community Service Match Quiz: 20 questions using service type categorization (Animal Rescue, Environment, Helping People, Community Building) - Awards 100 points
+  - How Kind You Are Quiz: 20 questions using points-based scoring system with kindness level results (Extremely Kind, Very Kind, Kind, Getting There) - Awards 75 points
+- **Interactive Interface**: Real-time progress tracking, question navigation, and immediate result display
+- **Result System**: Personalized recommendations based on quiz outcomes with detailed scoring breakdowns
+- **Completion Tracking**: Prevents quiz retaking to maintain fairness and point integrity
 
 ## External Dependencies
 

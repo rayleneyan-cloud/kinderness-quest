@@ -39,12 +39,12 @@ app.use((req, res, next) => {
 (async () => {
   const server = await registerRoutes(app);
 
-  // Initialize the Community Service Match Quiz
+  // Initialize all quizzes
   try {
-    const { initializeCommunityServiceMatchQuiz } = await import("./initialize-quiz");
-    await initializeCommunityServiceMatchQuiz();
+    const { initializeAllQuizzes } = await import("./initialize-quiz");
+    await initializeAllQuizzes();
   } catch (error) {
-    console.error("Failed to initialize quiz:", error);
+    console.error("Failed to initialize quizzes:", error);
   }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

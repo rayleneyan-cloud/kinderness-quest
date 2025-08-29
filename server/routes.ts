@@ -414,25 +414,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const questions = await storage.getQuizQuestions(req.params.id);
       
-      // Calculate scores
-      const scores: Record<string, number> = {};
-      const serviceTypes = quiz.serviceTypes as string[];
-      serviceTypes.forEach((type: string) => {
-        scores[type] = 0;
-      });
+      // Calculate scores based on quiz type
+      let scores: Record<string, number> = {};
+      let result: string;
+      let pointsEarned = quiz.pointsAwarded;
 
-      answers.forEach((answerIndex: number, questionIndex: number) => {
-        const question = questions[questionIndex];
-        if (question && Array.isArray(question.options) && question.options[answerIndex]) {
-          const selectedOption = question.options[answerIndex] as { text: string; serviceType: string };
-          scores[selectedOption.serviceType] = (scores[selectedOption.serviceType] || 0) + 1;
+      if (quiz.name === "How Kind You Are Quiz") {
+        // Points-based scoring for Kindness Quiz
+        let totalKindnessPoints = 0;
+        
+        answers.forEach((answerIndex: number, questionIndex: number) => {
+          const question = questions[questionIndex];
+          if (question && Array.isArray(question.options) && question.options[answerIndex]) {
+            const selectedOption = question.options[answerIndex] as { text: string; points: number };
+            totalKindnessPoints += selectedOption.points || 0;
+          }
+        });
+
+        // Determine kindness level based on total points
+        if (totalKindnessPoints >= 180) {
+          result = "Extremely Kind";
+        } else if (totalKindnessPoints >= 140) {
+          result = "Very Kind";
+        } else if (totalKindnessPoints >= 100) {
+          result = "Kind";
+        } else {
+          result = "Getting There";
         }
-      });
 
-      // Find winner(s)
-      const maxScore = Math.max(...Object.values(scores));
-      const winners = Object.keys(scores).filter(type => scores[type] === maxScore);
-      const result = winners.length === 1 ? winners[0] : winners.join(", ");
+        scores = { "Kindness Points": totalKindnessPoints };
+        pointsEarned = quiz.pointsAwarded; // Standard quiz completion points
+
+      } else {
+        // Service type scoring for Community Service Match Quiz
+        const serviceTypes = quiz.serviceTypes as string[];
+        serviceTypes.forEach((type: string) => {
+          scores[type] = 0;
+        });
+
+        answers.forEach((answerIndex: number, questionIndex: number) => {
+          const question = questions[questionIndex];
+          if (question && Array.isArray(question.options) && question.options[answerIndex]) {
+            const selectedOption = question.options[answerIndex] as { text: string; serviceType: string };
+            scores[selectedOption.serviceType] = (scores[selectedOption.serviceType] || 0) + 1;
+          }
+        });
+
+        // Find winner(s)
+        const maxScore = Math.max(...Object.values(scores));
+        const winners = Object.keys(scores).filter(type => scores[type] === maxScore);
+        result = winners.length === 1 ? winners[0] : winners.join(", ");
+      }
 
       // Submit result
       const quizResult = await storage.submitQuizResult({
@@ -441,12 +473,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         answers,
         scores,
         result,
-        pointsEarned: quiz.pointsAwarded,
+        pointsEarned,
       });
 
       res.json({ 
         result: quizResult,
-        message: `Congratulations! You earned ${quiz.pointsAwarded} kindness points!`
+        message: `Congratulations! You earned ${pointsEarned} kindness points!`
       });
     } catch (error: any) {
       res.status(500).json({ message: error.message || "Failed to submit quiz" });
