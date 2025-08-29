@@ -735,10 +735,134 @@ export async function initializeEducationQuiz() {
   }
 }
 
+export async function initializeHealthQuiz() {
+  try {
+    // Check if quiz already exists
+    const existingQuizzes = await storage.getQuizzes();
+    const existingQuiz = existingQuizzes.find(q => q.name === "Health Kindness Quiz");
+    
+    if (existingQuiz) {
+      console.log("Health Quiz already exists");
+      return;
+    }
+
+    // Create the quiz
+    const quiz = await storage.createQuiz({
+      name: "Health Kindness Quiz",
+      description: "10 questions about health, wellness, and caring for others' wellbeing!",
+      icon: "Heart",
+      totalQuestions: 10,
+      pointsAwarded: 50,
+      serviceTypes: ["Health Champion", "Wellness Helper", "Care Supporter", "Getting Started"],
+    });
+
+    console.log("Created Health Quiz:", quiz.id);
+
+    // Create the 10 questions from the Python code
+    const questions = [
+      {
+        text: "Would you donate blood?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you visit sick people in hospitals?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you share healthy snacks with friends?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you help in a health awareness event?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you support mental health programs?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you raise money for medical charities?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you talk to friends about healthy habits?",
+        options: [
+          { text: "Often", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "Never", points: 1 }
+        ]
+      },
+      {
+        text: "Would you join a first aid training class?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Would you volunteer at a health fair?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Maybe", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      },
+      {
+        text: "Do you encourage exercise and sports?",
+        options: [
+          { text: "Yes", points: 10 },
+          { text: "Sometimes", points: 5 },
+          { text: "No", points: 1 }
+        ]
+      }
+    ];
+
+    // Create questions in database
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: quiz.id,
+        questionNumber: i + 1,
+        questionText: questions[i].text,
+        options: questions[i].options,
+      });
+    }
+
+    console.log(`Created ${questions.length} questions for Health Quiz`);
+  } catch (error) {
+    console.error("Error initializing Health Quiz:", error);
+  }
+}
+
 export async function initializeAllQuizzes() {
   await initializeCommunityServiceMatchQuiz();
   await initializeKindnessQuiz();
   await initializeAnimalQuiz();
   await initializeEnvironmentQuiz();
   await initializeEducationQuiz();
+  await initializeHealthQuiz();
 }
